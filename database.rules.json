@@ -1,0 +1,8 @@
+{
+  "rules": {
+    "channels": {
+      ".read": true,
+      ".write": "auth != null"
+    }
+  }
+}
