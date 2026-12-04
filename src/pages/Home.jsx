@@ -113,6 +113,78 @@ export default function Home() {
   const [showAll, setShowAll] = useState(true);
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState('');
+
+  function startVoiceControl() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceStatus('Voice search is not supported in this TV browser. Use Android TV voice search or the remote arrows.');
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'pa-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setVoiceStatus('Listening… say a channel name');
+    recognition.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript?.toLowerCase().trim() || '';
+      if (!spoken) return;
+      if (/next channel|ਅਗਲਾ ਚੈਨਲ|अगला चैनल/.test(spoken)) {
+        setSelected((current) => {
+          const list = visible.filter((item) => item.url);
+          const index = list.findIndex((item) => item.id === current?.id);
+          return list[(index + 1 + list.length) % list.length] || current;
+        });
+      } else if (/previous channel|ਪਿਛਲਾ ਚੈਨਲ|पिछला चैनल/.test(spoken)) {
+        setSelected((current) => {
+          const list = visible.filter((item) => item.url);
+          const index = list.findIndex((item) => item.id === current?.id);
+          return list[(index - 1 + list.length) % list.length] || current;
+        });
+      } else {
+        const match = channels.find((item) => item.name.toLowerCase().includes(spoken) || spoken.includes(item.name.toLowerCase()));
+        if (match) setSelected(match);
+        else {
+          setQuery(spoken);
+          setVoiceStatus(`Searching for “${spoken}”`);
+          return;
+        }
+      }
+      setVoiceStatus(`Heard: ${spoken}`);
+    };
+    recognition.onerror = () => setVoiceStatus('Could not hear that. Check microphone permission and try again.');
+    recognition.onend = () => setVoiceStatus((current) => current === 'Listening… say a channel name' ? '' : current);
+    try { recognition.start(); } catch { setVoiceStatus('Microphone is busy. Try again.'); }
+  }
+
+  useEffect(() => {
+    if (!selected) return undefined;
+    const handleRemoteKeys = (event) => {
+      if (event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack') {
+        event.preventDefault();
+        setSelected(null);
+        return;
+      }
+      if (event.key === 'ArrowRight' || event.key === 'ChannelUp' || event.key === 'PageUp') {
+        event.preventDefault();
+        setSelected((current) => {
+          const list = visible.filter((item) => item.url);
+          const index = list.findIndex((item) => item.id === current?.id);
+          return list[(index + 1 + list.length) % list.length] || current;
+        });
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'ChannelDown' || event.key === 'PageDown') {
+        event.preventDefault();
+        setSelected((current) => {
+          const list = visible.filter((item) => item.url);
+          const index = list.findIndex((item) => item.id === current?.id);
+          return list[(index - 1 + list.length) % list.length] || current;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleRemoteKeys);
+    return () => window.removeEventListener('keydown', handleRemoteKeys);
+  }, [selected, visible]);
 
   async function syncChannels() {
     setLoading(true);
@@ -209,6 +281,7 @@ export default function Home() {
             <div className="hidden text-sm font-semibold text-slate-300 md:block">Stream entertainment from Punjab and beyond</div>
             <div className="flex items-center gap-3">
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search channels" className="w-36 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs outline-none focus:border-red-500 sm:w-56" />
+              <button onClick={startVoiceControl} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
               <button onClick={() => setAdminOpen(true)} className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold">Admin</button>
             </div>
           </header>
@@ -229,6 +302,7 @@ export default function Home() {
             </div>
           </section>
 
+          {voiceStatus && <div className="mx-4 mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-100 lg:mx-8">{voiceStatus}</div>}
           <section id="channels" className="px-4 py-9 lg:px-8">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Watch now</p><h2 className="mt-1 text-2xl font-bold">Live TV Channels</h2></div>
@@ -280,7 +354,13 @@ export default function Home() {
         <div className="w-full max-w-4xl rounded-2xl border border-white/10 bg-[#101827] p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-red-400">Now playing</p><h3 className="mt-1 text-xl font-bold sm:text-2xl">{selected.name}</h3><p className="mt-1 text-xs text-slate-400">{selected.language} · {selected.country}</p></div><button onClick={() => setSelected(null)} aria-label="Close player" className="rounded-full bg-white/10 p-3"><ApperIcon name="X" size={20}/></button></div>
           {selected.url ? <ChannelPlayer channel={selected}/> : <p className="mt-5 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-200">This directory entry has no stream URL.</p>}
-          <button onClick={() => setSelected(null)} className="mt-4 rounded-lg border border-white/15 px-5 py-2 text-sm font-bold">Close</button>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i - 1 + list.length) % list.length] || current; })} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-bold">◀ Previous channel</button>
+            <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i + 1) % list.length] || current; })} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-bold">Next channel ▶</button>
+            <button onClick={startVoiceControl} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice change</button>
+            <button onClick={() => setSelected(null)} className="ml-auto rounded-lg border border-white/15 px-5 py-2 text-sm font-bold">Close</button>
+          </div>
+          <p className="mt-2 text-[11px] text-slate-500">Remote: Left/Right or Channel −/+ changes channel · Back closes player · Voice requires browser microphone support.</p>
         </div>
       </div>}
 
