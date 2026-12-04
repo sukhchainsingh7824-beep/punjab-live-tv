@@ -157,35 +157,6 @@ export default function Home() {
     try { recognition.start(); } catch { setVoiceStatus('Microphone is busy. Try again.'); }
   }
 
-  useEffect(() => {
-    if (!selected) return undefined;
-    const handleRemoteKeys = (event) => {
-      if (event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack') {
-        event.preventDefault();
-        setSelected(null);
-        return;
-      }
-      if (event.key === 'ArrowRight' || event.key === 'ChannelUp' || event.key === 'PageUp') {
-        event.preventDefault();
-        setSelected((current) => {
-          const list = visible.filter((item) => item.url);
-          const index = list.findIndex((item) => item.id === current?.id);
-          return list[(index + 1 + list.length) % list.length] || current;
-        });
-      }
-      if (event.key === 'ArrowLeft' || event.key === 'ChannelDown' || event.key === 'PageDown') {
-        event.preventDefault();
-        setSelected((current) => {
-          const list = visible.filter((item) => item.url);
-          const index = list.findIndex((item) => item.id === current?.id);
-          return list[(index - 1 + list.length) % list.length] || current;
-        });
-      }
-    };
-    window.addEventListener('keydown', handleRemoteKeys);
-    return () => window.removeEventListener('keydown', handleRemoteKeys);
-  }, [selected, visible]);
-
   async function syncChannels() {
     setLoading(true);
     setError('');
@@ -242,6 +213,35 @@ export default function Home() {
     const matchesCategory = category === 'All' || channel.category.toLowerCase().includes(category.toLowerCase());
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
   }), [channels, showAll, query, language, category]);
+
+  useEffect(() => {
+    if (!selected) return undefined;
+    const handleRemoteKeys = (event) => {
+      if (event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack') {
+        event.preventDefault();
+        setSelected(null);
+        return;
+      }
+      if (event.key === 'ArrowRight' || event.key === 'ChannelUp' || event.key === 'PageUp') {
+        event.preventDefault();
+        setSelected((current) => {
+          const list = visible.filter((item) => item.url);
+          const index = list.findIndex((item) => item.id === current?.id);
+          return list[(index + 1 + list.length) % list.length] || current;
+        });
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'ChannelDown' || event.key === 'PageDown') {
+        event.preventDefault();
+        setSelected((current) => {
+          const list = visible.filter((item) => item.url);
+          const index = list.findIndex((item) => item.id === current?.id);
+          return list[(index - 1 + list.length) % list.length] || current;
+        });
+      }
+    };
+    window.addEventListener('keydown', handleRemoteKeys);
+    return () => window.removeEventListener('keydown', handleRemoteKeys);
+  }, [selected, visible]);
 
   const liveChannels = visible.slice(0, 16);
   const featuredMovies = [
