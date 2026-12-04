@@ -2,17 +2,20 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getDatabase } from 'firebase/database';
 
+// Firebase Web config is public client configuration, not an admin credential.
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: "AIzaSyDhpQwTdZTd2ipXPzXiLpfM-Cpe7YEzX50",
+  authDomain: "punjab-live-tv.firebaseapp.com",
+  databaseURL: "https://punjab-live-tv-default-rtdb.firebaseio.com",
+  projectId: "punjab-live-tv",
+  storageBucket: "punjab-live-tv.firebasestorage.app",
+  messagingSenderId: "974570305500",
+  appId: "1:974570305500:web:8780ffadb332c7eae54119",
+  measurementId: "G-ZDSKG03PZT"
 };
 
-const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.authDomain && firebaseConfig.databaseURL && firebaseConfig.projectId && firebaseConfig.appId);
-const app = configured ? (getApps()[0] || initializeApp(firebaseConfig)) : null;
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
-export const firebaseReady = configured;
-export const auth = app ? getAuth(app) : null;
-export const database = app ? getDatabase(app) : null;
+export const firebaseReady = true;
+export const auth = getAuth(app);
+export const database = getDatabase(app);
