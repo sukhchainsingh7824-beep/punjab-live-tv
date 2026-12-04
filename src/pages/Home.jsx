@@ -22,14 +22,15 @@ function getRows(payload) {
 
 function normalizeChannel(item, index) {
   const name = pick(item, ['name', 'title', 'channel', 'display_name']) || 'Unnamed channel';
-  const url = pick(item, ['url', 'stream', 'stream_url', 'src', 'playback_url', 'embed_url']);
+  const url = pick(item, ['url', 'stream', 'stream_url', 'src', 'playback_url', 'embed_url']) || item.sources?.streams?.[0] || item.sources?.youtube?.[0] || '';
   const logo = pick(item, ['logo', 'logo_url', 'icon', 'image']);
-  const country = pick(item, ['country', 'country_name', 'countryCode']) || 'Unknown';
-  const language = pick(item, ['language', 'lang']) || 'Unknown';
-  const category = pick(item, ['category', 'group', 'genre']) || 'General';
+  const country = (pick(item, ['country', 'country_name', 'countryCode']) || 'Unknown').toUpperCase();
+  const rawLanguages = item.languages || item.language || item.lang;
+  const language = Array.isArray(rawLanguages) ? rawLanguages.join(', ').toUpperCase() : (pick(item, ['language', 'lang']) || 'Unknown').toUpperCase();
+  const category = pick(item, ['category', 'group', 'genre', '_category']) || 'General';
   const quality = pick(item, ['quality', 'resolution', 'video_quality', 'definition']).toLowerCase();
   const is4k = /4k|2160|uhd/.test([quality, name, url].join(' ').toLowerCase());
-  return { id: String(item.id || item.slug || index), name, url, logo, country, language, category, is4k };
+  return { id: String(item.id || item.nanoid || item.slug || index), name, url, logo, country, language, category, is4k };
 }
 
 
@@ -41,7 +42,7 @@ export default function Home() {
   const [language, setLanguage] = useState('All');
   const [category, setCategory] = useState('All');
   const [selected, setSelected] = useState(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(true);
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
 
@@ -52,7 +53,24 @@ export default function Home() {
       const response = await fetch(DATA_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('Channel directory is temporarily unavailable.');
       const payload = await response.json();
-      const parsed = getRows(payload).map(normalizeChannel);
+      const categoryNames = ['news', 'top-news', 'sports', 'entertainment', 'movies', 'music', 'kids', 'religious', 'documentary', 'education', 'business', 'lifestyle', 'weather', 'animation', 'auto', 'classic', 'comedy', 'cooking', 'culture', 'family', 'science', 'travel', 'public', 'general'];
+      const categoryResults = await Promise.all(categoryNames.map(async (name) => {
+        try {
+          const res = await fetch(`https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/${name}.json`, { cache: 'no-store' });
+          if (!res.ok) return [];
+          return getRows(await res.json()).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
+        } catch { return []; }
+      }));
+      const categorized = categoryResults.flat();
+      const byId = new Map();
+      categorized.forEach((channel) => {
+        const key = channel.id || channel.name;
+        const existing = byId.get(key);
+        if (existing) existing.category = [...new Set([...existing.category.split(', '), channel.category])].join(', ');
+        else byId.set(key, channel);
+      });
+      const parsed = Array.from(byId.values());
+      if (!parsed.length) throw new Error('Channel directory is temporarily unavailable.');
       setChannels(parsed);
       setLastSync(new Date());
     } catch (err) {
