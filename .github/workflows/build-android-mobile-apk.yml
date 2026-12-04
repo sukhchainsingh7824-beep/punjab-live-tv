@@ -1,0 +1,74 @@
+name: Build Punjab Live TV Mobile APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build-android-mobile-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build mobile web app
+        run: npm run build
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Configure Android phone launcher
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          text = manifest.read_text()
+          text = text.replace('<category android:name="android.intent.category.LEANBACK_LAUNCHER" />', '')
+          text = re.sub(r'(<activity\\b[^>]*?) android:screenOrientation="[^"]*"', r'\\1', text)
+          text = re.sub(r'(<activity\\b[^>]*?)>', lambda m: m.group(1) + ' android:screenOrientation="portrait">', text, count=1)
+          if 'android.hardware.touchscreen' not in text:
+              text = text.replace('<application', '<uses-feature android:name="android.hardware.touchscreen" android:required="true" />\\n    <application', 1)
+          manifest.write_text(text)
+          PY
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build mobile APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Rename mobile APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Punjab-Live-TV-Mobile.apk
+
+      - name: Upload mobile APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Punjab-Live-TV-Mobile-APK
+          path: Punjab-Live-TV-Mobile.apk
+          retention-days: 30
