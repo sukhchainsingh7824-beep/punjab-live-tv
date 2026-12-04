@@ -373,6 +373,11 @@ export default function Home() {
           <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />
           <ChannelRow title="English Channels" items={channels.filter((ch) => ch.language.split(', ').includes('English') && ch.url)} onSelect={setSelected} />
 
+          <ChannelRow title="News Channels" items={channels.filter((ch) => /news/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
+          <ChannelRow title="Music Channels" items={channels.filter((ch) => /music/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
+          <ChannelRow title="Religious Channels" items={channels.filter((ch) => /religious|faith|worship|spiritual/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
+          <ChannelRow title="Documentary Channels" items={channels.filter((ch) => /documentary|documentaries|science|nature/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
+
           <section id="sports" className="border-t border-white/10 bg-[#080e1b] px-4 py-9 lg:px-8">
             <p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Action and live events</p>
             <h2 className="mt-1 text-2xl font-bold">Sports Channels</h2>
