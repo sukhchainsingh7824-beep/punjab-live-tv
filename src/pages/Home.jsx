@@ -333,13 +333,13 @@ export default function Home() {
             {loading && <p className="py-10 text-center text-sm text-slate-400">Loading channels…</p>}
             {error && <p className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200">{error} <button onClick={syncChannels} className="underline">Try again</button></p>}
             {!loading && !error && liveChannels.length === 0 && <p className="py-10 text-sm text-slate-400">No channels match this filter. Try another category or language.</p>}
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-              {liveChannels.map((channel) => <button key={channel.id} onClick={() => setSelected(channel)} className="group min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#111827] p-3 text-left transition hover:-translate-y-1 hover:border-red-500/70">
-                <div className="flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl bg-[#070d1a] p-3">
-                  {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain" loading="lazy"/> : <ApperIcon name="Tv" size={32} className="text-slate-500"/>}
+            <div className="flex snap-x gap-4 overflow-x-auto pb-4">
+              {liveChannels.map((channel) => <button key={channel.id} onClick={() => setSelected(channel)} className="group w-[190px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500/70 hover:bg-[#182235] sm:w-[220px]">
+                <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-[#18243a] to-[#050914] p-5">
+                  {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain drop-shadow-lg" loading="lazy"/> : <ApperIcon name="Tv" size={38} className="text-slate-500"/>}
+                  <span className="absolute left-2 top-2 rounded bg-red-600 px-2 py-1 text-[9px] font-black tracking-wider">LIVE</span>
                 </div>
-                <div className="mt-3 flex items-center justify-between gap-2"><p className="truncate text-sm font-bold">{channel.name}</p><span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-black">LIVE</span></div>
-                <p className="mt-1 truncate text-[11px] text-slate-400">{channel.language} · {channel.country}</p>
+                <div className="p-3"><p className="truncate text-sm font-bold">{channel.name}</p><p className="mt-1 truncate text-[11px] text-slate-400">{channel.language} · {channel.country}</p></div>
               </button>)}
             </div>
             <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
