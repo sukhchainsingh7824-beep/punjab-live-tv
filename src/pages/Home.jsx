@@ -32,7 +32,6 @@ function normalizeChannel(item, index) {
   return { id: String(item.id || item.slug || index), name, url, logo, country, language, category, is4k };
 }
 
-const categories = ['All', 'News', 'Entertainment', 'Sports', 'Movies', 'Music'];
 
 export default function Home() {
   const [channels, setChannels] = useState([]);
@@ -70,6 +69,7 @@ export default function Home() {
   }, []);
 
   const languages = useMemo(() => ['All', ...new Set(channels.map((c) => c.language).filter((v) => v !== 'Unknown'))], [channels]);
+  const categories = useMemo(() => ['All', ...new Set(['News', 'Sports', 'Entertainment', 'Movies', 'Music', 'Kids', 'Religious', 'Documentary', 'Education', 'Business', 'Lifestyle', 'Weather', 'General', ...channels.map((c) => c.category)].filter((v) => v && v !== 'All'))], [channels]);
   const visible = useMemo(() => channels.filter((channel) => {
     const matchesQuality = showAll || channel.is4k;
     const matchesSearch = channel.name.toLowerCase().includes(query.toLowerCase());
