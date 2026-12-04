@@ -176,31 +176,58 @@ export default function Home() {
     const recognition = new SpeechRecognition();
     recognition.lang = 'pa-IN';
     recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
+    recognition.maxAlternatives = 3;
     setVoiceStatus('Listening… say a channel name');
     recognition.onresult = (event) => {
-      const spoken = event.results?.[0]?.[0]?.transcript?.toLowerCase().trim() || '';
+      const alternatives = Array.from(event.results?.[0] || []).map((item) => item.transcript?.toLowerCase().trim()).filter(Boolean);
+      const spoken = alternatives[0] || '';
       if (!spoken) return;
-      if (/next channel|ਅਗਲਾ ਚੈਨਲ|अगला चैनल/.test(spoken)) {
+      if (/next channel|ਅਗਲਾ ਚੈਨਲ|अगला चैनल|next|ਅਗਲਾ|अगला/.test(spoken)) {
         setSelected((current) => {
           const list = visible.filter((item) => item.url);
           const index = list.findIndex((item) => item.id === current?.id);
           return list[(index + 1 + list.length) % list.length] || current;
         });
-      } else if (/previous channel|ਪਿਛਲਾ ਚੈਨਲ|पिछला चैनल/.test(spoken)) {
+      } else if (/previous channel|ਪਿਛਲਾ ਚੈਨਲ|पिछला चैनल|previous|ਪਿਛਲਾ|पिछला/.test(spoken)) {
         setSelected((current) => {
           const list = visible.filter((item) => item.url);
           const index = list.findIndex((item) => item.id === current?.id);
           return list[(index - 1 + list.length) % list.length] || current;
         });
       } else {
-        const match = channels.find((item) => item.name.toLowerCase().includes(spoken) || spoken.includes(item.name.toLowerCase()));
-        if (match) setSelected(match);
-        else {
-          setQuery(spoken);
-          setVoiceStatus(`Searching for “${spoken}”`);
+        const cleanVoice = (value) => value
+          .toLowerCase()
+          .replace(/^(please\\s+)?(play|open|watch|tune to|show me|start)\\s+/i, '')
+          .replace(/^(ਚਲਾਓ|ਚਲਾ|ਲਗਾਓ|ਖੋਲ੍ਹੋ|ਦਿਖਾਓ|ਚੈਨਲ)\\s*/u, '')
+          .replace(/\\s+(channel|tv|ਚੈਨਲ|ਟੀਵੀ)$/u, '')
+          .replace(/[^a-z0-9\\u0A00-\\u0A7F]+/gu, ' ')
+          .trim();
+        const candidates = alternatives.map(cleanVoice).filter(Boolean);
+        const available = channels.filter((item) => item.url);
+        let match = null;
+        for (const phrase of candidates) {
+          match = available.find((item) => cleanVoice(item.name) === phrase)
+            || available.find((item) => cleanVoice(item.name).includes(phrase) || phrase.includes(cleanVoice(item.name)));
+          if (match) break;
+        }
+        if (!match && candidates.length) {
+          const ranked = available.map((item) => {
+            const name = cleanVoice(item.name);
+            const nameTokens = new Set(name.split(' '));
+            const phraseTokens = new Set(candidates[0].split(' '));
+            const overlap = [...phraseTokens].filter((token) => nameTokens.has(token)).length;
+            return { item, score: overlap / Math.max(phraseTokens.size, 1) };
+          }).sort((a, b) => b.score - a.score);
+          if (ranked[0]?.score >= 0.75 && ranked[0].score > (ranked[1]?.score || 0)) match = ranked[0].item;
+        }
+        if (match) {
+          openChannel(match);
+          setVoiceStatus(`Playing ${match.name}`);
           return;
         }
+        setQuery(candidates[0] || spoken);
+        setVoiceStatus(`Channel not found: “${spoken}”. Try saying “Play” followed by the channel name.`);
+        return;
       }
       setVoiceStatus(`Heard: ${spoken}`);
     };
