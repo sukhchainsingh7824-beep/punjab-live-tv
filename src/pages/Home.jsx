@@ -43,20 +43,29 @@ function normalizeChannel(item, index) {
 function ChannelPlayer({ channel }) {
   const videoRef = useRef(null);
   const [playError, setPlayError] = useState('');
+  const [playNotice, setPlayNotice] = useState('');
   useEffect(() => {
     let hls;
     let cancelled = false;
     setPlayError('');
+    setPlayNotice('');
     const video = videoRef.current;
     if (!video || !channel?.url) {
       setPlayError('This channel has no playable stream link in the directory.');
       return undefined;
     }
+    const tryAutoPlay = () => {
+      if (cancelled) return;
+      video.play().catch(() => {
+        setPlayNotice('Auto-play was blocked by your browser. Press Play once to start the channel.');
+      });
+    };
     const start = async () => {
       try {
         const HlsModule = await import('hls.js');
         const Hls = HlsModule.default;
         if (cancelled) return;
+        video.addEventListener('canplay', tryAutoPlay, { once: true });
         if (Hls.isSupported()) {
           hls = new Hls({ enableWorker: true });
           hls.loadSource(channel.url);
@@ -66,6 +75,7 @@ function ChannelPlayer({ channel }) {
           });
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
           video.src = channel.url;
+          video.load();
         } else {
           setPlayError('This browser does not support this stream format.');
         }
@@ -86,7 +96,8 @@ function ChannelPlayer({ channel }) {
     <div className="mt-5">
       <video ref={videoRef} controls playsInline className="aspect-video w-full rounded-xl bg-black" />
       {playError && <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">{playError}</p>}
-      {!playError && <p className="mt-2 text-xs text-slate-500">Press Play. Playback depends on stream availability and broadcaster permissions.</p>}
+      {playNotice && <p className="mt-2 text-xs text-amber-200">{playNotice}</p>}
+      {!playError && !playNotice && <p className="mt-2 text-xs text-slate-500">Trying to start automatically. Playback depends on stream availability and broadcaster permissions.</p>}
     </div>
   );
 }
