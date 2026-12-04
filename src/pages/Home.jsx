@@ -209,6 +209,41 @@ export default function Home() {
         </div>
       </section>
 
+      <section id="punjabi-movies" className="border-t border-white/10 bg-[#0b1018]">
+        <div className="mx-auto max-w-[1440px] px-4 py-12 lg:px-8">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-red-400">Punjabi cinema worldwide</p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight">Punjabi Movies & Trailers</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Explore Punjabi films, official trailers and legal streaming platforms. Availability and free viewing depend on the rights holder and your country.</p>
+          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <a href="https://www.youtube.com/results?search_query=official+Punjabi+full+movie+producer+channel" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
+              <p className="text-lg font-bold">Free Punjabi Movies</p>
+              <p className="mt-2 text-sm text-slate-400">Find full films uploaded by official production houses and rights holders on YouTube.</p>
+              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Browse official uploads ↗</span>
+            </a>
+            <a href="https://www.youtube.com/results?search_query=latest+Punjabi+movie+official+trailer" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
+              <p className="text-lg font-bold">Latest Movie Trailers</p>
+              <p className="mt-2 text-sm text-slate-400">Discover new Punjabi film announcements, teasers and official trailers.</p>
+              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Watch trailers ↗</span>
+            </a>
+            <a href="https://www.chaupal.tv/" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
+              <p className="text-lg font-bold">Chaupal</p>
+              <p className="mt-2 text-sm text-slate-400">Punjabi-focused movies and series on an official streaming service.</p>
+              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Visit Chaupal ↗</span>
+            </a>
+            <a href="https://www.zee5.com/" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
+              <p className="text-lg font-bold">ZEE5</p>
+              <p className="mt-2 text-sm text-slate-400">Browse Punjabi movies and regional entertainment where available.</p>
+              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Visit ZEE5 ↗</span>
+            </a>
+            <a href="https://www.primevideo.com/" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
+              <p className="text-lg font-bold">Prime Video</p>
+              <p className="mt-2 text-sm text-slate-400">Search for Punjabi films and check availability in your region.</p>
+              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Visit Prime Video ↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section id="about" className="border-t border-white/10 bg-[#0c1119]">
         <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-10 text-sm text-slate-400 md:grid-cols-2 lg:px-8">
           <div><p className="font-bold text-white">Punjab Live TV</p><p className="mt-2 max-w-lg leading-6">A channel discovery interface for Punjabi, Hindi and English audiences. Stream availability, quality and playback depend on each broadcaster's source.</p></div>
