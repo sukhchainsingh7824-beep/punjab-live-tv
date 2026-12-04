@@ -140,6 +140,7 @@ export default function Home() {
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
 
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-favorites', JSON.stringify(favorites)); } catch (error) { console.warn('Could not save favorites:', error); } }, [favorites]);
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-recent', JSON.stringify(recentIds)); } catch (error) { console.warn('Could not save recent channels:', error); } }, [recentIds]);
@@ -237,6 +238,13 @@ export default function Home() {
   }
 
   useEffect(() => {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('Offline shell registration failed:', error));
+    const captureInstall = (event) => { event.preventDefault(); setInstallPrompt(event); };
+    window.addEventListener('beforeinstallprompt', captureInstall);
+    return () => window.removeEventListener('beforeinstallprompt', captureInstall);
+  }, []);
+
+  useEffect(() => {
     syncChannels();
     const interval = window.setInterval(syncChannels, 24 * 60 * 60 * 1000);
     return () => window.clearInterval(interval);
@@ -324,7 +332,7 @@ export default function Home() {
             <div className="hidden text-sm font-semibold text-slate-300 md:block">Stream entertainment from Punjab and beyond</div>
             <div className="flex items-center gap-3">
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search channels" className="w-36 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs outline-none focus:border-red-500 sm:w-56" />
-              <button onClick={startVoiceControl} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
+              <button onClick={async () => { if (!installPrompt) { setVoiceStatus("Install: open your browser menu and choose Add to Home screen."); return; } await installPrompt.prompt(); setInstallPrompt(null); }} className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10">{installPrompt ? "Install App" : "Add App"}</button><button onClick={startVoiceControl} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
             </div>
           </header>
 
