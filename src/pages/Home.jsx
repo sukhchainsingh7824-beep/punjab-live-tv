@@ -37,7 +37,8 @@ function normalizeChannel(item, index) {
   const category = pick(item, ['category', 'group', 'genre', '_category']) || 'General';
   const quality = pick(item, ['quality', 'resolution', 'video_quality', 'definition']).toLowerCase();
   const is4k = /4k|2160|uhd/.test([quality, name, url].join(' ').toLowerCase());
-  return { id: String(item.id || item.nanoid || item.slug || index), name, url, logo, country, language, category, is4k };
+  const stableId = item.id || item.nanoid || item.slug || `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${url.slice(0, 48)}`;
+  return { id: String(stableId), name, url, logo, country, language, category, is4k };
 }
 
 
@@ -111,7 +112,7 @@ function ChannelRow({ title, items, onSelect }) {
         <span className="text-[11px] text-slate-400">{items.length} channels</span>
       </div>
       <div className="flex snap-x gap-3 overflow-x-auto pb-3">
-        {items.slice(0, 14).map((channel) => (
+        {items.slice(0, 30).map((channel) => (
           <button key={channel.id} onClick={() => onSelect(channel)} className="w-40 shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500 sm:w-48">
             <div className="relative flex aspect-video items-center justify-center bg-gradient-to-br from-[#1e293b] to-[#050914] p-4">
               {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain" loading="lazy"/> : <ApperIcon name="Tv" size={34} className="text-slate-500"/>}
@@ -201,7 +202,7 @@ export default function Home() {
       const categorized = [...allChannels, ...categoryResults.flat()];
       const byId = new Map();
       categorized.forEach((channel) => {
-        const key = channel.id || channel.name;
+        const key = channel.url || `${channel.name.toLowerCase()}-${channel.country}`;
         const existing = byId.get(key);
         if (existing) existing.category = [...new Set([...existing.category.split(', '), channel.category])].join(', ');
         else byId.set(key, channel);
