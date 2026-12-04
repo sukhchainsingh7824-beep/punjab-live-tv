@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import ApperIcon from '../components/ApperIcon';
 
 const DATA_URL = 'https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/all.json';
@@ -39,6 +39,57 @@ function normalizeChannel(item, index) {
   return { id: String(item.id || item.nanoid || item.slug || index), name, url, logo, country, language, category, is4k };
 }
 
+
+function ChannelPlayer({ channel }) {
+  const videoRef = useRef(null);
+  const [playError, setPlayError] = useState('');
+  useEffect(() => {
+    let hls;
+    let cancelled = false;
+    setPlayError('');
+    const video = videoRef.current;
+    if (!video || !channel?.url) {
+      setPlayError('This channel has no playable stream link in the directory.');
+      return undefined;
+    }
+    const start = async () => {
+      try {
+        const HlsModule = await import('hls.js');
+        const Hls = HlsModule.default;
+        if (cancelled) return;
+        if (Hls.isSupported()) {
+          hls = new Hls({ enableWorker: true });
+          hls.loadSource(channel.url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.ERROR, (_event, data) => {
+            if (data.fatal) setPlayError('Stream could not play. It may be offline, blocked, or unsupported.');
+          });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = channel.url;
+        } else {
+          setPlayError('This browser does not support this stream format.');
+        }
+      } catch {
+        setPlayError('Player could not load. Please refresh and try again.');
+      }
+    };
+    start();
+    return () => {
+      cancelled = true;
+      if (hls) hls.destroy();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    };
+  }, [channel?.url]);
+  return (
+    <div className="mt-5">
+      <video ref={videoRef} controls playsInline className="aspect-video w-full rounded-xl bg-black" />
+      {playError && <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">{playError}</p>}
+      {!playError && <p className="mt-2 text-xs text-slate-500">Press Play. Playback depends on stream availability and broadcaster permissions.</p>}
+    </div>
+  );
+}
 
 export default function Home() {
   const [channels, setChannels] = useState([]);
@@ -254,11 +305,10 @@ export default function Home() {
       {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setSelected(null)}>
         <div className="w-full max-w-xl rounded-2xl border border-white/10 bg-[#111722] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-red-400">Channel details</p><h3 className="mt-2 text-2xl font-bold">{selected.name}</h3><p className="mt-1 text-sm text-slate-400">{selected.language} · {selected.country} · {selected.category}</p></div><button onClick={() => setSelected(null)} aria-label="Close" className="rounded-lg p-2 text-slate-400 hover:bg-white/10"><ApperIcon name="X" size={20} /></button></div>
-          <div className="mt-6 rounded-xl border border-white/10 bg-black/30 p-5 text-sm leading-6 text-slate-300">
-            {selected.is4k ? 'The dataset contains a 4K/UHD indicator for this entry.' : 'This entry is not marked as verified 4K in the dataset.'}
-            <p className="mt-2 text-xs text-slate-500">A playable stream URL is not exposed in this directory view. Playback requires a compatible, authorized stream source.</p>
+          <div className="mt-5 rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-slate-300">
+            {selected.is4k ? 'The dataset contains a 4K/UHD indicator for this entry; actual resolution is not verified.' : 'This entry is not marked as 4K in the dataset.'}
           </div>
-          {selected.url && <p className="mt-4 break-all text-xs text-slate-500">Source reference: {selected.url}</p>}
+          {selected.url ? <ChannelPlayer channel={selected} /> : <p className="mt-4 text-sm text-amber-200">No stream link is available for this channel.</p>}
           <button onClick={() => setSelected(null)} className="mt-5 w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-500">Close</button>
         </div>
       </div>}
