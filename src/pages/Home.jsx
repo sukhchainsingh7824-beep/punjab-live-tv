@@ -67,7 +67,7 @@ export default function Home() {
         try {
           const res = await fetch(`https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/${name}.json`, { cache: 'no-store' });
           if (!res.ok) return [];
-          return getRows(await res.json()).filter((item) => normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
+          return getRows(await res.json()).filter((item) => name === 'sports' || normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
         } catch { return []; }
       }));
       const categorized = [...allChannels, ...categoryResults.flat()];
