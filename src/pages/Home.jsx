@@ -93,8 +93,8 @@ function ChannelPlayer({ channel }) {
     };
   }, [channel?.url]);
   return (
-    <div className="mt-5">
-      <video ref={videoRef} controls playsInline className="aspect-video w-full rounded-xl bg-black" />
+    <div className="flex h-full w-full flex-col items-center justify-center">
+      <video ref={videoRef} controls playsInline className="h-full max-h-full w-full bg-black object-contain" />
       {playError && <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">{playError}</p>}
       {playNotice && <p className="mt-2 text-xs text-amber-200">{playNotice}</p>}
       {!playError && !playNotice && <p className="mt-2 text-xs text-slate-500">Trying to start automatically. Playback depends on stream availability and broadcaster permissions.</p>}
