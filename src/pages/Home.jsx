@@ -102,6 +102,29 @@ function ChannelPlayer({ channel }) {
   );
 }
 
+function ChannelRow({ title, items, onSelect }) {
+  if (!items.length) return null;
+  return (
+    <section className="border-t border-white/10 px-4 py-7 lg:px-8">
+      <div className="mb-4 flex items-end justify-between">
+        <div><p className="text-[10px] font-black uppercase tracking-[.25em] text-red-400">Punjab Live TV</p><h2 className="mt-1 text-xl font-black text-white">{title}</h2></div>
+        <span className="text-[11px] text-slate-400">{items.length} channels</span>
+      </div>
+      <div className="flex snap-x gap-3 overflow-x-auto pb-3">
+        {items.slice(0, 14).map((channel) => (
+          <button key={channel.id} onClick={() => onSelect(channel)} className="w-40 shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500 sm:w-48">
+            <div className="relative flex aspect-video items-center justify-center bg-gradient-to-br from-[#1e293b] to-[#050914] p-4">
+              {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain" loading="lazy"/> : <ApperIcon name="Tv" size={34} className="text-slate-500"/>}
+              <span className="absolute left-2 top-2 rounded bg-red-600 px-2 py-0.5 text-[9px] font-black">LIVE</span>
+            </div>
+            <div className="p-3"><p className="truncate text-xs font-bold text-white">{channel.name}</p><p className="mt-1 truncate text-[10px] text-slate-400">{channel.country}</p></div>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const [channels, setChannels] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -344,6 +367,10 @@ export default function Home() {
             </div>
             <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
           </section>
+
+          <ChannelRow title="Punjabi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Punjabi') && ch.url)} onSelect={setSelected} />
+          <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />
+          <ChannelRow title="English Channels" items={channels.filter((ch) => ch.language.split(', ').includes('English') && ch.url)} onSelect={setSelected} />
 
           <section id="sports" className="border-t border-white/10 bg-[#080e1b] px-4 py-9 lg:px-8">
             <p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Action and live events</p>
