@@ -259,6 +259,18 @@ export default function Home() {
       }
       const categoryNames = ['news', 'top-news', 'sports', 'entertainment', 'movies', 'music', 'kids', 'religious', 'documentary', 'education', 'business', 'lifestyle', 'weather', 'animation', 'auto', 'classic', 'comedy', 'cooking', 'culture', 'family', 'science', 'travel', 'public', 'general'];
       const allChannels = getRows(allPayload).filter((item) => normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel(item, index));
+      let customChannels = [];
+      try {
+        const customRes = await fetch('/custom-channels.json', { cache: 'no-store' });
+        if (customRes.ok) {
+          const customPayload = await customRes.json();
+          customChannels = getRows(customPayload)
+            .filter((item) => pick(item, ['name', 'title']) && pick(item, ['url', 'stream', 'stream_url']))
+            .map((item, index) => normalizeChannel({ ...item, _category: item.category || 'General' }, index));
+        }
+      } catch (customError) {
+        console.warn('GitHub custom channel list unavailable:', customError);
+      }
       const categoryResults = await Promise.all(categoryNames.map(async (name) => {
         try {
           const res = await fetch(`https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/${name}.json`, { cache: 'no-store' });
@@ -266,7 +278,7 @@ export default function Home() {
           return getRows(await res.json()).filter((item) => name === 'sports' || name === 'kids' || name === 'animation' || normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
         } catch { return []; }
       }));
-      const categorized = [...allChannels, ...categoryResults.flat()];
+      const categorized = [...allChannels, ...categoryResults.flat(), ...customChannels];
       const byId = new Map();
       categorized.forEach((channel) => {
         const key = channel.url || `${channel.name.toLowerCase()}-${channel.country}`;
