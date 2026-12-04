@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ApperIcon from '../components/ApperIcon';
+import Hls from 'hls.js';
 
 const DATA_URL = 'https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/all.json';
 
@@ -62,8 +63,6 @@ function ChannelPlayer({ channel }) {
     };
     const start = async () => {
       try {
-        const HlsModule = await import('hls.js');
-        const Hls = HlsModule.default;
         if (cancelled) return;
         video.addEventListener('canplay', tryAutoPlay, { once: true });
         if (Hls.isSupported()) {
@@ -79,8 +78,9 @@ function ChannelPlayer({ channel }) {
         } else {
           setPlayError('This browser does not support this stream format.');
         }
-      } catch {
-        setPlayError('Player could not load. Please refresh and try again.');
+      } catch (error) {
+        console.error('Punjab Live TV player setup failed:', error);
+        setPlayError(`Player setup failed: ${error?.message || 'unknown error'}`);
       }
     };
     start();
