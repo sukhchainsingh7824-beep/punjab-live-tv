@@ -30,7 +30,8 @@ function normalizeLanguage(value) {
 function normalizeChannel(item, index) {
   const name = pick(item, ['name', 'title', 'channel', 'display_name']) || 'Unnamed channel';
   const url = pick(item, ['url', 'stream', 'stream_url', 'src', 'playback_url', 'embed_url']) || item.sources?.streams?.[0] || item.sources?.youtube?.[0] || '';
-  const logo = pick(item, ['logo', 'logo_url', 'icon', 'image']);
+  const logoValue = item.logo ?? item.logo_url ?? item['tvg-logo'] ?? item.tvg_logo ?? item.icon ?? item.image ?? item.image_url ?? item.thumbnail ?? item.branding?.logo ?? item.assets?.logo;
+  const logo = typeof logoValue === 'string' ? logoValue : (logoValue && typeof logoValue === 'object' ? pick(logoValue, ['url', 'src', 'href', 'light', 'dark']) : '');
   const country = (pick(item, ['country', 'country_name', 'countryCode']) || 'Unknown').toUpperCase();
   const rawLanguages = item.languages || item.language || item.lang;
   const language = normalizeLanguage(rawLanguages).join(', ') || 'Other';
@@ -102,6 +103,15 @@ function ChannelPlayer({ channel }) {
   );
 }
 
+function ChannelLogo({ channel, className = '' }) {
+  const [failed, setFailed] = useState(false);
+  const initials = channel.name.split(/\\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+  if (channel.logo && !failed) {
+    return <img src={channel.logo} alt={channel.name} onError={() => setFailed(true)} className={className || "max-h-full max-w-full object-contain"} loading="lazy"/>;
+  }
+  return <div aria-label={channel.name} className={`flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-red-600/90 to-slate-900 text-lg font-black tracking-tight text-white shadow-lg ${className}`}>{initials || 'TV'}</div>;
+}
+
 function ChannelRow({ title, items, onSelect }) {
   if (!items.length) return null;
   return (
@@ -114,7 +124,7 @@ function ChannelRow({ title, items, onSelect }) {
         {items.slice(0, 30).map((channel) => (
           <button key={channel.id} onClick={() => onSelect(channel)} className="w-40 shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500 sm:w-48">
             <div className="relative flex aspect-video items-center justify-center bg-gradient-to-br from-[#1e293b] to-[#050914] p-4">
-              {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain" loading="lazy"/> : <ApperIcon name="Tv" size={34} className="text-slate-500"/>}
+              <ChannelLogo channel={channel} />
               <span className="absolute left-2 top-2 rounded bg-red-600 px-2 py-0.5 text-[9px] font-black">LIVE</span>
             </div>
             <div className="p-3"><p className="truncate text-xs font-bold text-white">{channel.name}</p><p className="mt-1 truncate text-[10px] text-slate-400">{channel.country}</p></div>
@@ -381,7 +391,7 @@ export default function Home() {
             <div className="flex snap-x gap-4 overflow-x-auto pb-4">
               {liveChannels.map((channel) => <button key={channel.id} onClick={() => openChannel(channel)} className="group w-[190px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500/70 hover:bg-[#182235] sm:w-[220px]">
                 <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-[#18243a] to-[#050914] p-5">
-                  {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain drop-shadow-lg" loading="lazy"/> : <ApperIcon name="Tv" size={38} className="text-slate-500"/>}
+                  <ChannelLogo channel={channel} />
                   <span className="absolute left-2 top-2 rounded bg-red-600 px-2 py-1 text-[9px] font-black tracking-wider">LIVE</span>
                 </div>
                 <div className="p-3"><p className="truncate text-sm font-bold">{channel.name}</p><p className="mt-1 truncate text-[11px] text-slate-400">{channel.language} · {channel.country}</p></div>
@@ -406,7 +416,7 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Action and live events</p>
             <h2 className="mt-1 text-2xl font-bold">Sports Channels</h2>
             <div className="mt-5 flex gap-3 overflow-x-auto pb-2">
-              {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).slice(0, 12).map((ch) => <button key={ch.id} onClick={() => openChannel(ch)} className="w-44 shrink-0 rounded-2xl border border-white/10 bg-[#111827] p-4 text-left hover:border-red-500/60"><div className="flex h-20 items-center justify-center rounded-xl bg-[#070d1a]">{ch.logo ? <img src={ch.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Trophy" size={28}/>}</div><p className="mt-3 truncate text-sm font-bold">{ch.name}</p><span className="mt-1 inline-block text-[10px] text-red-300">Open channel →</span></button>)}
+              {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).slice(0, 12).map((ch) => <button key={ch.id} onClick={() => openChannel(ch)} className="w-44 shrink-0 rounded-2xl border border-white/10 bg-[#111827] p-4 text-left hover:border-red-500/60"><div className="flex h-20 items-center justify-center rounded-xl bg-[#070d1a]"><ChannelLogo channel={ch} /></div><p className="mt-3 truncate text-sm font-bold">{ch.name}</p><span className="mt-1 inline-block text-[10px] text-red-300">Open channel →</span></button>)}
               {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).length === 0 && <p className="text-sm text-slate-400">Sports channels will appear here when available in the live directory.</p>}
             </div>
           </section>
