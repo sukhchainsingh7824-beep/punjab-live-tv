@@ -171,168 +171,124 @@ export default function Home() {
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
   }), [channels, showAll, query, language, category]);
 
+  const liveChannels = visible.slice(0, 16);
+  const featuredMovies = [
+    { title: 'Punjabi Cinema', subtitle: 'Explore official Punjabi films', query: 'Punjabi movies' },
+    { title: 'Hindi Cinema', subtitle: 'Explore official Hindi films', query: 'Hindi movies' },
+    { title: 'World Sports', subtitle: 'Live sports channels', query: 'Sports' },
+    { title: 'Movie Trailers', subtitle: 'Official trailers and previews', query: 'Trailers' },
+  ];
+
   return (
-    <main className="min-h-screen bg-[#080b10] text-white">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080b10]/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-4 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-600 text-lg font-black tracking-tight">P</div>
-            <div>
-              <p className="text-lg font-bold tracking-tight">PUNJAB <span className="text-red-500">LIVE</span></p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-slate-400">Ultra HD television</p>
-            </div>
-          </div>
-          <nav className="hidden items-center gap-7 text-sm text-slate-300 md:flex">
-            <a href="#channels" className="transition hover:text-white">Channels</a>
-            <a href="#languages" className="transition hover:text-white">Languages</a>
-            <a href="#about" className="transition hover:text-white">About</a>
+    <main className="min-h-screen bg-[#050914] text-white">
+      <div className="flex min-h-screen">
+        <aside className="hidden w-[230px] shrink-0 flex-col border-r border-white/10 bg-[#070d1a] px-5 py-7 md:flex">
+          <div className="mb-12 text-2xl font-black italic tracking-tight">Punjab <span className="text-red-500">Live TV</span></div>
+          <nav className="flex flex-col gap-2 text-[15px] font-semibold">
+            {[
+              ['Home', 'Home'],
+              ['Live TV', 'Tv'],
+              ['Movies', 'Clapperboard'],
+              ['Sports', 'Trophy'],
+              ['My List', 'Bookmark'],
+              ['Settings', 'Settings'],
+            ].map(([label, icon], index) => (
+              <a key={label} href={index === 1 ? '#channels' : index === 2 ? '#movies' : index === 3 ? '#sports' : '#home'} className={`flex items-center gap-4 rounded-xl px-4 py-3 transition ${index === 0 ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
+                <ApperIcon name={icon} size={19} /> {label}
+              </a>
+            ))}
           </nav>
-          <button onClick={() => setAdminOpen(true)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:border-red-500 hover:text-white">Admin tools</button>
-        </div>
-      </header>
-
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_15%,rgba(190,30,45,0.24),transparent_45%),radial-gradient(ellipse_at_10%_90%,rgba(18,90,72,0.16),transparent_42%)]" />
-        <div className="relative mx-auto grid max-w-[1440px] gap-10 px-4 py-16 lg:grid-cols-[1.2fr_0.8fr] lg:px-8 lg:py-24">
-          <div className="max-w-3xl">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-red-300">
-              <span className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_12px_#ef4444]" /> Live channel directory
-            </div>
-            <h1 className="text-5xl font-black leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">Your world.<br /><span className="text-red-500">One screen.</span></h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-slate-300">Discover Punjabi, Hindi and English television streams. Browse verified channel metadata and play compatible live sources.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#channels" className="rounded-lg bg-red-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-red-950/40 transition hover:bg-red-500">Explore channels <span aria-hidden="true">→</span></a>
-              <button onClick={syncChannels} className="rounded-lg border border-white/15 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/5"><ApperIcon name="RefreshCw" size={15} className="mr-2 inline" /> Sync directory</button>
-            </div>
+          <div className="mt-auto border-t border-white/10 pt-5">
+            <button onClick={() => setAdminOpen(true)} className="w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-slate-200 hover:border-red-500">Admin tools</button>
           </div>
-          <div className="flex items-center justify-center">
-            <div className="relative w-full max-w-md rounded-2xl border border-white/10 bg-gradient-to-br from-[#1b202b] to-[#0c1018] p-6 shadow-2xl shadow-black/50">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">Picture quality</span>
-                <span className="rounded-md bg-emerald-500/15 px-2 py-1 text-[10px] font-bold text-emerald-300">UHD MODE</span>
-              </div>
-              <div className="py-8 text-center">
-                <div className="text-7xl font-black tracking-tighter text-white">4K</div>
-                <div className="mt-2 text-xs font-bold uppercase tracking-[0.32em] text-red-400">Ultra high definition</div>
-                <p className="mt-5 text-sm leading-6 text-slate-400">Only channels with explicit 4K / UHD metadata are included in the 4K filter.</p>
-              </div>
-              <div className="grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center">
-                <div><p className="text-lg font-bold">{channels.filter((c) => c.is4k).length}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">4K tagged</p></div>
-                <div><p className="text-lg font-bold">{channels.length}</p><p className="text-[10px] uppercase tracking-wider text-slate-500">Directory</p></div>
-                <div><p className="text-lg font-bold">24h</p><p className="text-[10px] uppercase tracking-wider text-slate-500">Sync cycle</p></div>
+        </aside>
+
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#070d1a]/95 px-4 py-4 backdrop-blur-xl lg:px-8">
+            <div className="text-xl font-black italic md:hidden">Punjab <span className="text-red-500">Live TV</span></div>
+            <div className="hidden text-sm font-semibold text-slate-300 md:block">Stream entertainment from Punjab and beyond</div>
+            <div className="flex items-center gap-3">
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search channels" className="w-36 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs outline-none focus:border-red-500 sm:w-56" />
+              <button onClick={() => setAdminOpen(true)} className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold">Admin</button>
+            </div>
+          </header>
+
+          <section id="home" className="relative mx-4 mt-5 flex min-h-[340px] items-end overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_75%_35%,rgba(220,38,38,.5),transparent_28%),linear-gradient(110deg,#111827,#32101c_55%,#080d18)] p-7 sm:min-h-[410px] sm:p-12 lg:mx-8">
+            <div className="absolute inset-0 bg-gradient-to-r from-[#050914] via-[#050914]/75 to-transparent" />
+            <div className="relative max-w-2xl">
+              <p className="mb-4 text-xs font-black uppercase tracking-[.35em] text-red-400">Welcome to Punjab Live TV</p>
+              <h1 className="text-4xl font-black leading-tight sm:text-6xl">Your entertainment.<br/><span className="text-red-500">One screen.</span></h1>
+              <p className="mt-4 max-w-lg text-sm leading-6 text-slate-300">Watch live television, discover Punjabi cinema and explore sports channels in one place.</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a href="#channels" className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold hover:bg-red-500"><ApperIcon name="Play" size={15} className="mr-2 inline"/> Explore Live TV</a>
+                <a href="#movies" className="rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold hover:bg-white/20">Browse Movies</a>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="channels" className="mx-auto max-w-[1440px] px-4 py-12 lg:px-8">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-red-400">Browse television</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight">Channel directory</h2>
-            <p className="mt-2 text-sm text-slate-400">Famelack public dataset · refreshed when this app opens and every 24 hours while open</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => setShowAll(false)} className={`rounded-lg px-3 py-2 text-xs font-bold ${!showAll ? 'bg-red-600 text-white' : 'border border-white/15 text-slate-300'}`}>4K only</button>
-            <button onClick={() => setShowAll(true)} className={`rounded-lg px-3 py-2 text-xs font-bold ${showAll ? 'bg-red-600 text-white' : 'border border-white/15 text-slate-300'}`}>All resolutions</button>
-          </div>
-        </div>
-
-        <div className="mb-6 grid gap-3 md:grid-cols-[1fr_220px]">
-          <div className="relative">
-            <ApperIcon name="Search" size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search channels..." className="h-12 w-full rounded-xl border border-white/10 bg-[#111722] pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-red-500" />
-          </div>
-          <select value={language} onChange={(e) => setLanguage(e.target.value)} className="h-12 rounded-xl border border-white/10 bg-[#111722] px-4 text-sm text-white outline-none focus:border-red-500" aria-label="Filter by language">
-            {languages.map((item) => <option key={item} value={item}>{item === 'All' ? 'All languages' : item}</option>)}
-          </select>
-        </div>
-
-        <div id="languages" className="mb-7 flex flex-wrap gap-2">
-          {categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`rounded-full px-4 py-2 text-xs font-semibold transition ${category === item ? 'bg-white text-black' : 'border border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/10'}`}>{item}</button>)}
-        </div>
-
-        {loading && <div className="rounded-xl border border-white/10 bg-white/[0.03] p-8 text-center text-sm text-slate-400">Loading channel directory…</div>}
-        {!loading && error && <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-200">{error} <button onClick={syncChannels} className="ml-2 underline">Try again</button></div>}
-        {!loading && !error && visible.length === 0 && <div className="rounded-xl border border-white/10 bg-white/[0.03] px-6 py-14 text-center"><div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/5"><ApperIcon name="Tv" size={25} className="text-slate-400" /></div><h3 className="text-lg font-bold">No matching verified 4K channels</h3><p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-400">The public directory may not label resolution consistently. Try “All resolutions” to browse available entries; that does not mean they are 4K.</p></div>}
-        {!loading && visible.length > 0 && <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((channel) => <button key={channel.id} onClick={() => setSelected(channel)} className="group flex min-h-[112px] items-center gap-4 rounded-xl border border-white/10 bg-[#111722] p-4 text-left transition hover:-translate-y-0.5 hover:border-red-500/50 hover:bg-[#171f2c]">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-[#080b10]">
-              {channel.logo ? <img src={channel.logo} alt="" className="h-full w-full object-contain p-2" loading="lazy" /> : <ApperIcon name="Tv" size={24} className="text-slate-500" />}
+            <div className="absolute bottom-8 right-8 hidden rounded-xl border border-white/20 bg-black/30 px-4 py-3 text-right backdrop-blur sm:block">
+              <p className="text-3xl font-black">LIVE</p><p className="text-[10px] uppercase tracking-widest text-red-300">Television</p>
             </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2"><p className="truncate font-bold text-white">{channel.name}</p>{channel.is4k && <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-black text-emerald-300">4K</span>}</div>
-              <p className="mt-1 truncate text-xs text-slate-400">{channel.language} · {channel.country}</p>
-              <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{channel.category}</p>
+          </section>
+
+          <section id="channels" className="px-4 py-9 lg:px-8">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div><p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Watch now</p><h2 className="mt-1 text-2xl font-bold">Live TV Channels</h2></div>
+              <div className="flex gap-2">
+                <select value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-lg border border-white/15 bg-[#111827] px-3 py-2 text-xs text-white">{languages.map((x) => <option key={x}>{x}</option>)}</select>
+                <button onClick={syncChannels} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="RefreshCw" size={14} className="mr-1 inline"/> Refresh</button>
+              </div>
             </div>
-            <ApperIcon name="PlayCircle" size={21} className="shrink-0 text-slate-500 transition group-hover:text-red-400" />
-          </button>)}
-        </div>}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-          <span>Showing {visible.length} of {channels.length} directory entries</span>
-          <span>{lastSync ? `Last synced ${lastSync.toLocaleTimeString()}` : 'Not synced yet'}</span>
-        </div>
-      </section>
+            <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+              {categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold ${category === item ? 'bg-red-600 text-white' : 'border border-white/10 bg-white/5 text-slate-300'}`}>{item}</button>)}
+            </div>
+            {loading && <p className="py-10 text-center text-sm text-slate-400">Loading channels…</p>}
+            {error && <p className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200">{error} <button onClick={syncChannels} className="underline">Try again</button></p>}
+            {!loading && !error && liveChannels.length === 0 && <p className="py-10 text-sm text-slate-400">No channels match this filter. Try another category or language.</p>}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+              {liveChannels.map((channel) => <button key={channel.id} onClick={() => setSelected(channel)} className="group min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#111827] p-3 text-left transition hover:-translate-y-1 hover:border-red-500/70">
+                <div className="flex aspect-[16/9] items-center justify-center overflow-hidden rounded-xl bg-[#070d1a] p-3">
+                  {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain" loading="lazy"/> : <ApperIcon name="Tv" size={32} className="text-slate-500"/>}
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-2"><p className="truncate text-sm font-bold">{channel.name}</p><span className="rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-black">LIVE</span></div>
+                <p className="mt-1 truncate text-[11px] text-slate-400">{channel.language} · {channel.country}</p>
+              </button>)}
+            </div>
+            <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
+          </section>
 
-      <section id="punjabi-movies" className="border-t border-white/10 bg-[#0b1018]">
-        <div className="mx-auto max-w-[1440px] px-4 py-12 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-red-400">Punjabi cinema worldwide</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight">Punjabi Movies & Trailers</h2>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">Explore Punjabi films, official trailers and legal streaming platforms. Availability and free viewing depend on the rights holder and your country.</p>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <a href="https://www.youtube.com/results?search_query=official+Punjabi+full+movie+producer+channel" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
-              <p className="text-lg font-bold">Free Punjabi Movies</p>
-              <p className="mt-2 text-sm text-slate-400">Find full films uploaded by official production houses and rights holders on YouTube.</p>
-              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Browse official uploads ↗</span>
-            </a>
-            <a href="https://www.youtube.com/results?search_query=latest+Punjabi+movie+official+trailer" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
-              <p className="text-lg font-bold">Latest Movie Trailers</p>
-              <p className="mt-2 text-sm text-slate-400">Discover new Punjabi film announcements, teasers and official trailers.</p>
-              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Watch trailers ↗</span>
-            </a>
-            <a href="https://www.chaupal.tv/" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
-              <p className="text-lg font-bold">Chaupal</p>
-              <p className="mt-2 text-sm text-slate-400">Punjabi-focused movies and series on an official streaming service.</p>
-              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Visit Chaupal ↗</span>
-            </a>
-            <a href="https://www.zee5.com/" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
-              <p className="text-lg font-bold">ZEE5</p>
-              <p className="mt-2 text-sm text-slate-400">Browse Punjabi movies and regional entertainment where available.</p>
-              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Visit ZEE5 ↗</span>
-            </a>
-            <a href="https://www.primevideo.com/" target="_blank" rel="noreferrer" className="rounded-xl border border-white/10 bg-[#111722] p-5 transition hover:border-red-500/50">
-              <p className="text-lg font-bold">Prime Video</p>
-              <p className="mt-2 text-sm text-slate-400">Search for Punjabi films and check availability in your region.</p>
-              <span className="mt-4 inline-block text-sm font-semibold text-red-400">Visit Prime Video ↗</span>
-            </a>
-          </div>
-        </div>
-      </section>
+          <section id="sports" className="border-t border-white/10 bg-[#080e1b] px-4 py-9 lg:px-8">
+            <p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Action and live events</p>
+            <h2 className="mt-1 text-2xl font-bold">Sports Channels</h2>
+            <div className="mt-5 flex gap-3 overflow-x-auto pb-2">
+              {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).slice(0, 12).map((ch) => <button key={ch.id} onClick={() => setSelected(ch)} className="w-44 shrink-0 rounded-2xl border border-white/10 bg-[#111827] p-4 text-left hover:border-red-500/60"><div className="flex h-20 items-center justify-center rounded-xl bg-[#070d1a]">{ch.logo ? <img src={ch.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Trophy" size={28}/>}</div><p className="mt-3 truncate text-sm font-bold">{ch.name}</p><span className="mt-1 inline-block text-[10px] text-red-300">Open channel →</span></button>)}
+              {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).length === 0 && <p className="text-sm text-slate-400">Sports channels will appear here when available in the live directory.</p>}
+            </div>
+          </section>
 
-      <section id="about" className="border-t border-white/10 bg-[#0c1119]">
-        <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-10 text-sm text-slate-400 md:grid-cols-2 lg:px-8">
-          <div><p className="font-bold text-white">Punjab Live TV</p><p className="mt-2 max-w-lg leading-6">A channel discovery interface for Punjabi, Hindi and English audiences. Stream availability, quality and playback depend on each broadcaster's source.</p></div>
-          <div><p className="font-semibold text-slate-200">Data attribution</p><p className="mt-2 leading-6">Channel metadata sourced from Famelack public dataset. Dataset licence does not grant rights to third-party broadcasts, logos or trademarks. Use streams only where you have permission.</p><a className="mt-2 inline-block text-red-400 hover:text-red-300" href="https://github.com/famelack/famelack-data" target="_blank" rel="noreferrer">View Famelack dataset ↗</a></div>
-        </div>
-      </section>
+          <section id="movies" className="px-4 py-10 lg:px-8">
+            <p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Discover more</p><h2 className="mt-1 text-2xl font-bold">Movies & Entertainment</h2>
+            <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {featuredMovies.map((item, i) => <div key={item.title} className={`min-h-36 rounded-2xl border border-white/10 p-5 ${['bg-gradient-to-br from-red-950 to-[#111827]','bg-gradient-to-br from-indigo-950 to-[#111827]','bg-gradient-to-br from-emerald-950 to-[#111827]','bg-gradient-to-br from-amber-950 to-[#111827]'][i]}`}><p className="text-lg font-bold">{item.title}</p><p className="mt-2 text-xs text-slate-300">{item.subtitle}</p><p className="mt-5 text-[10px] font-bold uppercase tracking-widest text-red-300">{i === 2 ? 'Sports category above' : 'Coming soon'}</p></div>)}
+            </div>
+            <p className="mt-4 text-xs text-slate-500">Movies will be shown here after authorized movie sources or uploads are added by the admin.</p>
+          </section>
 
-      {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setSelected(null)}>
-        <div className="w-full max-w-xl rounded-2xl border border-white/10 bg-[#111722] p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-widest text-red-400">Channel details</p><h3 className="mt-2 text-2xl font-bold">{selected.name}</h3><p className="mt-1 text-sm text-slate-400">{selected.language} · {selected.country} · {selected.category}</p></div><button onClick={() => setSelected(null)} aria-label="Close" className="rounded-lg p-2 text-slate-400 hover:bg-white/10"><ApperIcon name="X" size={20} /></button></div>
-          <div className="mt-5 rounded-xl border border-white/10 bg-black/30 p-4 text-sm leading-6 text-slate-300">
-            {selected.is4k ? 'The dataset contains a 4K/UHD indicator for this entry; actual resolution is not verified.' : 'This entry is not marked as 4K in the dataset.'}
-          </div>
-          {selected.url ? <ChannelPlayer channel={selected} /> : <p className="mt-4 text-sm text-amber-200">No stream link is available for this channel.</p>}
-          <button onClick={() => setSelected(null)} className="mt-5 w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-500">Close</button>
+          <footer className="border-t border-white/10 px-4 py-7 text-xs text-slate-500 lg:px-8">Punjab Live TV · Free to explore · Stream availability depends on broadcaster permissions.</footer>
+        </div>
+      </div>
+
+      {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-6" onClick={() => setSelected(null)}>
+        <div className="w-full max-w-4xl rounded-2xl border border-white/10 bg-[#101827] p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-red-400">Now playing</p><h3 className="mt-1 text-xl font-bold sm:text-2xl">{selected.name}</h3><p className="mt-1 text-xs text-slate-400">{selected.language} · {selected.country}</p></div><button onClick={() => setSelected(null)} aria-label="Close player" className="rounded-full bg-white/10 p-3"><ApperIcon name="X" size={20}/></button></div>
+          {selected.url ? <ChannelPlayer channel={selected}/> : <p className="mt-5 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-200">This directory entry has no stream URL.</p>}
+          <button onClick={() => setSelected(null)} className="mt-4 rounded-lg border border-white/15 px-5 py-2 text-sm font-bold">Close</button>
         </div>
       </div>}
 
       {adminOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setAdminOpen(false)}>
         <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#111722] p-6" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between"><h3 className="text-xl font-bold">Admin tools</h3><button onClick={() => setAdminOpen(false)} aria-label="Close" className="rounded-lg p-2 text-slate-400 hover:bg-white/10"><ApperIcon name="X" size={20} /></button></div>
-          <p className="mt-3 text-sm leading-6 text-slate-400">This first version includes public directory sync. A secure shared admin panel for adding, editing and removing channels needs a protected database and administrator sign-in; this preview does not store shared channel changes.</p>
-          <button onClick={() => { setAdminOpen(false); syncChannels(); }} className="mt-5 w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-bold text-white hover:bg-red-500">Sync public directory</button>
+          <div className="flex items-center justify-between"><h3 className="text-xl font-bold">Admin tools</h3><button onClick={() => setAdminOpen(false)} aria-label="Close" className="rounded-lg p-2 text-slate-400 hover:bg-white/10"><ApperIcon name="X" size={20}/></button></div>
+          <p className="mt-3 text-sm leading-6 text-slate-400">This is a preview-only placeholder. Secure shared channel and movie management requires administrator sign-in and a protected database.</p>
+          <button onClick={() => { setAdminOpen(false); syncChannels(); }} className="mt-5 w-full rounded-lg bg-red-600 px-4 py-3 text-sm font-bold">Sync public directory</button>
         </div>
       </div>}
     </main>
