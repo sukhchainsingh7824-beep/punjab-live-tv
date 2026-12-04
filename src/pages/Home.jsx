@@ -140,8 +140,12 @@ export default function Home() {
         if (existing) existing.category = [...new Set([...existing.category.split(', '), channel.category])].join(', ');
         else byId.set(key, channel);
       });
-      const parsed = Array.from(byId.values());
-      if (!parsed.length) throw new Error('Channel directory is temporarily unavailable.');
+      const parsed = Array.from(byId.values()).filter((channel) => {
+        const text = `${channel.name} ${channel.category} ${channel.url}`.toLowerCase();
+        const nonLiveTerms = /movie|movies|trailer|video on demand|\bvod\b|web series|short film|film promo/;
+        return !nonLiveTerms.test(text);
+      });
+      if (!parsed.length) throw new Error('No live TV channels are available in the directory right now.');
       setChannels(parsed);
       setLastSync(new Date());
     } catch (err) {
