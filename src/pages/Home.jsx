@@ -216,6 +216,14 @@ export default function Home() {
 
   useEffect(() => {
     if (!selected) return undefined;
+    window.history.pushState({ playerOpen: true }, '', '#player');
+    const handleBrowserBack = () => setSelected(null);
+    window.addEventListener('popstate', handleBrowserBack);
+    return () => window.removeEventListener('popstate', handleBrowserBack);
+  }, [Boolean(selected)]);
+
+  useEffect(() => {
+    if (!selected) return undefined;
     const handleRemoteKeys = (event) => {
       if (event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack') {
         event.preventDefault();
@@ -364,7 +372,7 @@ export default function Home() {
             {selected.logo && <img src={selected.logo} alt="" className="h-9 w-12 rounded bg-white object-contain p-1"/>}
             <div className="min-w-0"><p className="truncate text-sm font-bold">{selected.name}</p><p className="text-[10px] text-slate-400">LIVE · {selected.language}</p></div>
           </div>
-          <button onClick={() => setSelected(null)} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button>
+          <button onClick={() => { if (window.history.state?.playerOpen) window.history.back(); else setSelected(null); }} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
           {selected.url ? <ChannelPlayer channel={selected}/> : <p className="p-6 text-center text-sm text-amber-200">This channel has no stream link.</p>}
