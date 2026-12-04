@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ApperIcon from '../components/ApperIcon';
 import Hls from 'hls.js';
+import { get, ref } from 'firebase/database';
+import { database, firebaseReady } from '../firebase';
 
 const DATA_URL = 'https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/all.json';
 
@@ -278,7 +280,19 @@ export default function Home() {
           return getRows(await res.json()).filter((item) => name === 'sports' || name === 'kids' || name === 'animation' || normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
         } catch { return []; }
       }));
-      const categorized = [...allChannels, ...categoryResults.flat(), ...customChannels];
+      let firebaseChannels = [];
+      if (firebaseReady && database) {
+        try {
+          const snapshot = await get(ref(database, 'channels'));
+          const value = snapshot.val() || {};
+          firebaseChannels = Object.values(value)
+            .filter((item) => item.enabled !== false && pick(item, ['name']) && pick(item, ['url']))
+            .map((item, index) => normalizeChannel(item, index));
+        } catch (firebaseError) {
+          console.warn('Firebase channel list unavailable:', firebaseError);
+        }
+      }
+      const categorized = [...allChannels, ...categoryResults.flat(), ...customChannels, ...firebaseChannels];
       const byId = new Map();
       categorized.forEach((channel) => {
         const key = channel.url || `${channel.name.toLowerCase()}-${channel.country}`;
