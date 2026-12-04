@@ -282,20 +282,32 @@ export default function Home() {
             </div>
           </header>
 
-          <section id="home" className="relative mx-4 mt-5 flex min-h-[340px] items-end overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(circle_at_75%_35%,rgba(220,38,38,.5),transparent_28%),linear-gradient(110deg,#111827,#32101c_55%,#080d18)] p-7 sm:min-h-[410px] sm:p-12 lg:mx-8">
-            <div className="absolute inset-0 bg-gradient-to-r from-[#050914] via-[#050914]/75 to-transparent" />
-            <div className="relative max-w-2xl">
-              <p className="mb-4 text-xs font-black uppercase tracking-[.35em] text-red-400">Welcome to Punjab Live TV</p>
-              <h1 className="text-4xl font-black leading-tight sm:text-6xl">Your entertainment.<br/><span className="text-red-500">One screen.</span></h1>
-              <p className="mt-4 max-w-lg text-sm leading-6 text-slate-300">Watch live television, discover Punjabi cinema and explore sports channels in one place.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a href="#channels" className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold hover:bg-red-500"><ApperIcon name="Play" size={15} className="mr-2 inline"/> Explore Live TV</a>
-                <a href="#movies" className="rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold hover:bg-white/20">Browse Movies</a>
+          <nav className="flex gap-2 overflow-x-auto border-b border-white/10 bg-[#080d18] px-4 py-3 md:hidden">
+            {['Home', 'Live TV', 'Movies', 'Sports'].map((item, i) => <a key={item} href={['#home', '#channels', '#movies', '#sports'][i]} className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold ${i === 0 ? 'bg-red-600 text-white' : 'bg-white/5 text-slate-300'}`}>{item}</a>)}
+          </nav>
+
+          <section id="home" className="relative mx-3 mt-4 flex min-h-[330px] items-end overflow-hidden rounded-2xl border border-white/10 bg-[#090d17] sm:mx-4 sm:min-h-[410px] sm:rounded-3xl lg:mx-8">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_76%_42%,rgba(220,38,38,.48),transparent_24%),radial-gradient(ellipse_at_65%_70%,rgba(30,64,175,.38),transparent_32%),linear-gradient(110deg,#050914_4%,#111827_48%,#34101b_100%)]" />
+            <div className="absolute inset-y-0 right-0 hidden w-[48%] sm:block">
+              <div className="absolute right-[12%] top-[12%] h-[72%] w-[54%] rotate-3 rounded-[28px] border border-white/15 bg-gradient-to-br from-amber-200/30 via-red-900/80 to-slate-950 shadow-2xl" />
+              <div className="absolute right-[18%] top-[18%] flex h-[65%] w-[48%] -rotate-3 flex-col justify-end rounded-[24px] border border-white/20 bg-[radial-gradient(circle_at_55%_25%,rgba(251,191,36,.55),transparent_22%),linear-gradient(145deg,#334155,#111827_48%,#7f1d1d)] p-5 shadow-2xl">
+                <span className="text-xs font-black uppercase tracking-[.25em] text-amber-200">Punjabi Cinema</span>
+                <span className="mt-2 text-3xl font-black leading-none text-white">PUNJAB<br/><span className="text-red-400">ENTERTAINMENT</span></span>
+                <span className="mt-2 text-[10px] text-white/70">Movies · Music · Live TV</span>
               </div>
             </div>
-            <div className="absolute bottom-8 right-8 hidden rounded-xl border border-white/20 bg-black/30 px-4 py-3 text-right backdrop-blur sm:block">
-              <p className="text-3xl font-black">LIVE</p><p className="text-[10px] uppercase tracking-widest text-red-300">Television</p>
+            <div className="absolute inset-0 bg-gradient-to-r from-[#050914] via-[#050914]/90 to-transparent" />
+            <div className="relative z-10 max-w-2xl p-6 sm:p-10 lg:p-12">
+              <div className="mb-4 flex items-center gap-2"><span className="rounded bg-red-600 px-2 py-1 text-[10px] font-black tracking-widest">PUNJAB LIVE</span><span className="text-[10px] font-bold uppercase tracking-[.25em] text-slate-300">Ultra HD Television</span></div>
+              <p className="mb-3 text-xs font-black uppercase tracking-[.3em] text-red-400">Your favourite entertainment</p>
+              <h1 className="text-4xl font-black leading-[1.02] sm:text-6xl">Punjab da<br/><span className="text-red-500">Entertainment</span></h1>
+              <p className="mt-4 max-w-md text-sm leading-6 text-slate-300">Live channels, Punjabi favourites and sports — all together on one screen.</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href="#channels" className="rounded-full bg-red-600 px-6 py-3 text-sm font-bold shadow-lg shadow-red-950/40 hover:bg-red-500"><ApperIcon name="Play" size={15} className="mr-2 inline"/> Watch Live</a>
+                <a href="#movies" className="rounded-full border border-white/25 bg-white/10 px-6 py-3 text-sm font-bold hover:bg-white/20">Explore Movies</a>
+              </div>
             </div>
+            <div className="absolute bottom-5 right-6 hidden items-center gap-2 rounded-full border border-white/15 bg-black/40 px-4 py-2 text-[10px] font-bold tracking-widest text-white/80 backdrop-blur sm:flex"><span className="h-2 w-2 rounded-full bg-red-500"/> LIVE ENTERTAINMENT</div>
           </section>
 
           {voiceStatus && <div className="mx-4 mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-100 lg:mx-8">{voiceStatus}</div>}
