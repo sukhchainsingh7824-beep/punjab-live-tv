@@ -202,11 +202,9 @@ export default function Home() {
     try {
       const response = await fetch(DATA_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('Channel directory is temporarily unavailable.');
-      const payload = await response.json();
+      const allPayload = await response.json();
       const categoryNames = ['news', 'top-news', 'sports', 'entertainment', 'movies', 'music', 'kids', 'religious', 'documentary', 'education', 'business', 'lifestyle', 'weather', 'animation', 'auto', 'classic', 'comedy', 'cooking', 'culture', 'family', 'science', 'travel', 'public', 'general'];
-      const allResponse = await fetch(DATA_URL, { cache: 'no-store' });
-      if (!allResponse.ok) throw new Error('Channel directory is temporarily unavailable.');
-      const allChannels = getRows(await allResponse.json()).filter((item) => normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel(item, index));
+      const allChannels = getRows(allPayload).filter((item) => normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel(item, index));
       const categoryResults = await Promise.all(categoryNames.map(async (name) => {
         try {
           const res = await fetch(`https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/${name}.json`, { cache: 'no-store' });
