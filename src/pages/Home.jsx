@@ -346,8 +346,9 @@ export default function Home() {
           <section id="channels" className="px-4 py-9 lg:px-8">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Watch now</p><h2 className="mt-1 text-2xl font-bold">Live TV Channels</h2></div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <select value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-lg border border-white/15 bg-[#111827] px-3 py-2 text-xs text-white">{languages.map((x) => <option key={x}>{x}</option>)}</select>
+                <button onClick={() => setShowAll((value) => !value)} aria-pressed={!showAll} className={`rounded-lg border px-3 py-2 text-xs font-bold transition ${!showAll ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 hover:bg-white/10'}`}>4K Only</button>
                 <button onClick={syncChannels} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="RefreshCw" size={14} className="mr-1 inline"/> Refresh</button>
               </div>
             </div>
