@@ -270,9 +270,6 @@ export default function Home() {
               </a>
             ))}
           </nav>
-          <div className="mt-auto border-t border-white/10 pt-5">
-            <button onClick={() => setAdminOpen(true)} className="w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-slate-200 hover:border-red-500">Admin tools</button>
-          </div>
         </aside>
 
         <div className="min-w-0 flex-1">
@@ -282,7 +279,6 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search channels" className="w-36 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs outline-none focus:border-red-500 sm:w-56" />
               <button onClick={startVoiceControl} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
-              <button onClick={() => setAdminOpen(true)} className="rounded-full bg-red-600 px-4 py-2 text-xs font-bold">Admin</button>
             </div>
           </header>
 
@@ -350,17 +346,33 @@ export default function Home() {
         </div>
       </div>
 
-      {selected && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-3 sm:p-6" onClick={() => setSelected(null)}>
-        <div className="w-full max-w-4xl rounded-2xl border border-white/10 bg-[#101827] p-4 shadow-2xl sm:p-6" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-red-400">Now playing</p><h3 className="mt-1 text-xl font-bold sm:text-2xl">{selected.name}</h3><p className="mt-1 text-xs text-slate-400">{selected.language} · {selected.country}</p></div><button onClick={() => setSelected(null)} aria-label="Close player" className="rounded-full bg-white/10 p-3"><ApperIcon name="X" size={20}/></button></div>
-          {selected.url ? <ChannelPlayer channel={selected}/> : <p className="mt-5 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-200">This directory entry has no stream URL.</p>}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i - 1 + list.length) % list.length] || current; })} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-bold">◀ Previous channel</button>
-            <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i + 1) % list.length] || current; })} className="rounded-lg border border-white/15 px-4 py-2 text-sm font-bold">Next channel ▶</button>
-            <button onClick={startVoiceControl} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-bold"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice change</button>
-            <button onClick={() => setSelected(null)} className="ml-auto rounded-lg border border-white/15 px-5 py-2 text-sm font-bold">Close</button>
+      {selected && <div className="fixed inset-0 z-50 flex flex-col bg-black" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between bg-[#080d18] px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {selected.logo && <img src={selected.logo} alt="" className="h-9 w-12 rounded bg-white object-contain p-1"/>}
+            <div className="min-w-0"><p className="truncate text-sm font-bold">{selected.name}</p><p className="text-[10px] text-slate-400">LIVE · {selected.language}</p></div>
           </div>
-          <p className="mt-2 text-[11px] text-slate-500">Remote: Left/Right or Channel −/+ changes channel · Back closes player · Voice requires browser microphone support.</p>
+          <button onClick={() => setSelected(null)} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button>
+        </div>
+        <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
+          {selected.url ? <ChannelPlayer channel={selected}/> : <p className="p-6 text-center text-sm text-amber-200">This channel has no stream link.</p>}
+        </div>
+        <div className="border-t border-white/10 bg-[#080d18] px-3 py-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-300">Live channels</p>
+            <div className="flex gap-2">
+              <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i - 1 + list.length) % list.length] || current; })} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">CH −</button>
+              <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i + 1) % list.length] || current; })} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">CH +</button>
+              <button onClick={startVoiceControl} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
+            </div>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {visible.filter((item) => item.url).slice(0, 30).map((item) => <button key={item.id} onClick={() => setSelected(item)} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'}`}>
+              <div className="flex h-10 w-full items-center justify-center">{item.logo ? <img src={item.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Tv" size={20}/>}</div>
+              <span className="w-full truncate text-center text-[10px]">{item.name}</span>
+            </button>)}
+          </div>
+          {voiceStatus && <p className="mt-2 text-center text-[11px] text-amber-200">{voiceStatus}</p>}
         </div>
       </div>}
 
