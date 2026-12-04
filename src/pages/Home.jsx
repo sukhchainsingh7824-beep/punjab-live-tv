@@ -254,7 +254,8 @@ export default function Home() {
   const categories = ['All', 'News', 'Sports', 'Entertainment', 'Movies', 'Music', 'Kids', 'Religious', 'Documentary', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
   const visible = useMemo(() => channels.filter((channel) => {
     const matchesQuality = showAll || channel.is4k;
-    const matchesSearch = channel.name.toLowerCase().includes(query.toLowerCase());
+    const searchText = `${channel.name} ${channel.language} ${channel.country} ${channel.category}`.toLowerCase();
+    const matchesSearch = searchText.includes(query.trim().toLowerCase());
     const matchesLanguage = language === 'All' || channel.language.split(', ').includes(language);
     const matchesCategory = category === 'All' || channel.category.toLowerCase().includes(category.toLowerCase());
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
@@ -331,7 +332,7 @@ export default function Home() {
             <div className="text-xl font-black italic md:hidden">Punjab <span className="text-red-500">Live TV</span></div>
             <div className="hidden text-sm font-semibold text-slate-300 md:block">Stream entertainment from Punjab and beyond</div>
             <div className="flex items-center gap-3">
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search channels" className="w-36 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs outline-none focus:border-red-500 sm:w-56" />
+              <div className="relative"><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, language, country…" aria-label="Search channels by name, language, country or category" className="w-40 rounded-full border border-white/15 bg-white/5 px-4 py-2 pr-8 text-xs outline-none focus:border-red-500 sm:w-64" />{query && <button onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">×</button>}</div>
               <button onClick={async () => { if (!installPrompt) { setVoiceStatus("Install: open your browser menu and choose Add to Home screen."); return; } await installPrompt.prompt(); setInstallPrompt(null); }} className="rounded-full border border-white/20 px-3 py-2 text-xs font-bold hover:bg-white/10">{installPrompt ? "Install App" : "Add App"}</button><button onClick={startVoiceControl} className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
             </div>
           </header>
