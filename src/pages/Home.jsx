@@ -20,13 +20,19 @@ function getRows(payload) {
   return Object.values(payload).find(Array.isArray) || [];
 }
 
+function normalizeLanguage(value) {
+  const codes = Array.isArray(value) ? value : [value];
+  const map = { pan: 'Punjabi', pun: 'Punjabi', pa: 'Punjabi', hin: 'Hindi', hi: 'Hindi', eng: 'English', en: 'English' };
+  return [...new Set(codes.map((code) => map[String(code).toLowerCase()] || map[String(code).toLowerCase().split('-')[0]]).filter(Boolean))];
+}
+
 function normalizeChannel(item, index) {
   const name = pick(item, ['name', 'title', 'channel', 'display_name']) || 'Unnamed channel';
   const url = pick(item, ['url', 'stream', 'stream_url', 'src', 'playback_url', 'embed_url']) || item.sources?.streams?.[0] || item.sources?.youtube?.[0] || '';
   const logo = pick(item, ['logo', 'logo_url', 'icon', 'image']);
   const country = (pick(item, ['country', 'country_name', 'countryCode']) || 'Unknown').toUpperCase();
   const rawLanguages = item.languages || item.language || item.lang;
-  const language = Array.isArray(rawLanguages) ? rawLanguages.join(', ').toUpperCase() : (pick(item, ['language', 'lang']) || 'Unknown').toUpperCase();
+  const language = normalizeLanguage(rawLanguages).join(', ') || 'Other';
   const category = pick(item, ['category', 'group', 'genre', '_category']) || 'General';
   const quality = pick(item, ['quality', 'resolution', 'video_quality', 'definition']).toLowerCase();
   const is4k = /4k|2160|uhd/.test([quality, name, url].join(' ').toLowerCase());
@@ -58,7 +64,7 @@ export default function Home() {
         try {
           const res = await fetch(`https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/${name}.json`, { cache: 'no-store' });
           if (!res.ok) return [];
-          return getRows(await res.json()).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
+          return getRows(await res.json()).filter((item) => normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
         } catch { return []; }
       }));
       const categorized = categoryResults.flat();
@@ -86,12 +92,12 @@ export default function Home() {
     return () => window.clearInterval(interval);
   }, []);
 
-  const languages = useMemo(() => ['All', ...new Set(channels.map((c) => c.language).filter((v) => v !== 'Unknown'))], [channels]);
+  const languages = ['All', 'Punjabi', 'Hindi', 'English'];
   const categories = ['All', 'News', 'Sports', 'Entertainment', 'Movies', 'Music', 'Kids', 'Religious', 'Documentary', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
   const visible = useMemo(() => channels.filter((channel) => {
     const matchesQuality = showAll || channel.is4k;
     const matchesSearch = channel.name.toLowerCase().includes(query.toLowerCase());
-    const matchesLanguage = language === 'All' || channel.language === language;
+    const matchesLanguage = language === 'All' || channel.language.split(', ').includes(language);
     const matchesCategory = category === 'All' || channel.category.toLowerCase().includes(category.toLowerCase());
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
   }), [channels, showAll, query, language, category]);
