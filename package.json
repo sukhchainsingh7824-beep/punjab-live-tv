@@ -14,7 +14,8 @@
     "react-dom": "^19.0.0",
     "hls.js": "^1.5.17",
     "@capacitor/core": "^7.4.3",
-    "@capacitor/android": "^7.4.3"
+    "@capacitor/android": "^7.4.3",
+    "firebase": "^11.10.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
