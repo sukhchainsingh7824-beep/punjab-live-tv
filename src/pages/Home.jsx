@@ -195,7 +195,7 @@ export default function Home() {
         try {
           const res = await fetch(`https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/${name}.json`, { cache: 'no-store' });
           if (!res.ok) return [];
-          return getRows(await res.json()).filter((item) => name === 'sports' || normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
+          return getRows(await res.json()).filter((item) => name === 'sports' || name === 'kids' || name === 'animation' || normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel({ ...item, _category: name.replace(/-/g, ' ') }, index));
         } catch { return []; }
       }));
       const categorized = [...allChannels, ...categoryResults.flat()];
@@ -368,6 +368,7 @@ export default function Home() {
             <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
           </section>
 
+          <ChannelRow title="Cartoon Channels" items={channels.filter((ch) => /kids|cartoon|animation|anime|children|family/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Punjabi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Punjabi') && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />
           <ChannelRow title="English Channels" items={channels.filter((ch) => ch.language.split(', ').includes('English') && ch.url)} onSelect={setSelected} />
