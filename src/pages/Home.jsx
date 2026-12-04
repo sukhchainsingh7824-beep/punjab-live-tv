@@ -111,9 +111,9 @@ function ChannelLogo({ channel, className = '' }) {
   const [failed, setFailed] = useState(false);
   const initials = channel.name.split(/\\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
   if (channel.logo && !failed) {
-    return <img src={channel.logo} alt={channel.name} onError={() => setFailed(true)} className={className || "max-h-full max-w-full object-contain"} loading="lazy"/>;
+    return <img src={channel.logo} alt={channel.name} onError={() => setFailed(true)} className={className || "h-14 w-14 object-contain"} loading="lazy"/>;
   }
-  return <div aria-label={channel.name} className={`flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-red-600/90 to-slate-900 text-lg font-black tracking-tight text-white shadow-lg ${className}`}>{initials || 'TV'}</div>;
+  return <div aria-label={channel.name} className={`flex h-14 w-14 items-center justify-center rounded-xl bg-slate-800 text-base font-black text-white ${className}`}>{initials || 'TV'}</div>;
 }
 
 function ChannelRow({ title, items, onSelect }) {
