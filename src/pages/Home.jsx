@@ -27,6 +27,10 @@ function normalizeLanguage(value) {
   return [...new Set(codes.map((code) => map[String(code).toLowerCase()] || map[String(code).toLowerCase().split('-')[0]]).filter(Boolean))];
 }
 
+function normalizeLogoName(value) {
+  return String(value || '').toLowerCase().replace(/\\b(hd|uhd|4k|fhd)\\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
 function normalizeChannel(item, index) {
   const name = pick(item, ['name', 'title', 'channel', 'display_name']) || 'Unnamed channel';
   const url = pick(item, ['url', 'stream', 'stream_url', 'src', 'playback_url', 'embed_url']) || item.sources?.streams?.[0] || item.sources?.youtube?.[0] || '';
@@ -212,6 +216,20 @@ export default function Home() {
       const response = await fetch(DATA_URL, { cache: 'no-store' });
       if (!response.ok) throw new Error('Channel directory is temporarily unavailable.');
       const allPayload = await response.json();
+      let logoByName = new Map();
+      try {
+        const [channelRes, logoRes] = await Promise.all([
+          fetch('https://iptv-org.github.io/api/channels.json', { cache: 'force-cache' }),
+          fetch('https://iptv-org.github.io/api/logos.json', { cache: 'force-cache' })
+        ]);
+        if (channelRes.ok && logoRes.ok) {
+          const [channelCatalog, logoCatalog] = await Promise.all([channelRes.json(), logoRes.json()]);
+          const logoById = new Map(logoCatalog.filter((entry) => entry.in_use && entry.url).map((entry) => [entry.channel, entry.url]));
+          logoByName = new Map(channelCatalog.map((entry) => [normalizeLogoName(entry.name), logoById.get(entry.id)]).filter(([name, url]) => name && url));
+        }
+      } catch (logoError) {
+        console.warn('Channel logo directory unavailable:', logoError);
+      }
       const categoryNames = ['news', 'top-news', 'sports', 'entertainment', 'movies', 'music', 'kids', 'religious', 'documentary', 'education', 'business', 'lifestyle', 'weather', 'animation', 'auto', 'classic', 'comedy', 'cooking', 'culture', 'family', 'science', 'travel', 'public', 'general'];
       const allChannels = getRows(allPayload).filter((item) => normalizeLanguage(item.languages || item.language || item.lang).length > 0).map((item, index) => normalizeChannel(item, index));
       const categoryResults = await Promise.all(categoryNames.map(async (name) => {
@@ -229,7 +247,10 @@ export default function Home() {
         if (existing) existing.category = [...new Set([...existing.category.split(', '), channel.category])].join(', ');
         else byId.set(key, channel);
       });
-      const parsed = Array.from(byId.values()).filter((channel) => {
+      const parsed = Array.from(byId.values()).map((channel) => ({
+        ...channel,
+        logo: channel.logo || logoByName.get(normalizeLogoName(channel.name)) || ''
+      })).filter((channel) => {
         const text = `${channel.name} ${channel.category} ${channel.url}`.toLowerCase();
         const nonLiveTerms = /movie|movies|trailer|video on demand|\bvod\b|web series|short film|film promo/;
         return !nonLiveTerms.test(text);
@@ -392,8 +413,7 @@ export default function Home() {
               {liveChannels.map((channel) => <button key={channel.id} onClick={() => openChannel(channel)} className="group w-[190px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500/70 hover:bg-[#182235] sm:w-[220px]">
                 <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-[#18243a] to-[#050914] p-5">
                   <ChannelLogo channel={channel} />
-                  <span className="absolute left-2 top-2 rounded bg-red-600 px-2 py-1 text-[9px] font-black tracking-wider">LIVE</span>
-                </div>
+                    </div>
                 <div className="p-3"><p className="truncate text-sm font-bold">{channel.name}</p><p className="mt-1 truncate text-[11px] text-slate-400">{channel.language} · {channel.country}</p></div>
               </button>)}
             </div>
