@@ -226,7 +226,7 @@ export default function Home() {
           return;
         }
         setQuery(candidates[0] || spoken);
-        setVoiceStatus(`Channel not found: “${spoken}”. Try saying “Play” followed by the channel name.`);
+        setVoiceStatus(`Channel not found: “${spoken}”. Just say the channel name.`);
         return;
       }
       setVoiceStatus(`Heard: ${spoken}`);
