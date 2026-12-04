@@ -134,10 +134,17 @@ export default function Home() {
   const [language, setLanguage] = useState('All');
   const [category, setCategory] = useState('All');
   const [selected, setSelected] = useState(null);
+  const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem('punjab-live-tv-favorites') || '[]'); } catch { return []; } });
   const [showAll, setShowAll] = useState(true);
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
+
+  useEffect(() => { try { localStorage.setItem('punjab-live-tv-favorites', JSON.stringify(favorites)); } catch (error) { console.warn('Could not save favorites:', error); } }, [favorites]);
+
+  function toggleFavorite(channel) {
+    setFavorites((current) => current.includes(channel.id) ? current.filter((id) => id !== channel.id) : [...current, channel.id]);
+  }
 
   function startVoiceControl() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -297,7 +304,7 @@ export default function Home() {
               ['My List', 'Bookmark'],
               ['Settings', 'Settings'],
             ].map(([label, icon], index) => (
-              <a key={label} href={index === 1 ? '#channels' : index === 2 ? '#movies' : index === 3 ? '#sports' : '#home'} className={`flex items-center gap-4 rounded-xl px-4 py-3 transition ${index === 0 ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
+              <a key={label} href={index === 1 ? '#channels' : index === 2 ? '#movies' : index === 3 ? '#sports' : index === 4 ? '#my-list' : '#home'} className={`flex items-center gap-4 rounded-xl px-4 py-3 transition ${index === 0 ? 'bg-red-600 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>
                 <ApperIcon name={icon} size={19} /> {label}
               </a>
             ))}
@@ -370,6 +377,7 @@ export default function Home() {
             <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
           </section>
 
+          <section id="my-list"><ChannelRow title="My List · Saved Channels" items={channels.filter((ch) => favorites.includes(ch.id) && ch.url)} onSelect={setSelected} /></section>
           <ChannelRow title="Cartoon Channels" items={channels.filter((ch) => /kids|cartoon|animation|anime|children|family/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Punjabi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Punjabi') && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />
@@ -407,7 +415,7 @@ export default function Home() {
             {selected.logo && <img src={selected.logo} alt="" className="h-9 w-12 rounded bg-white object-contain p-1"/>}
             <div className="min-w-0"><p className="truncate text-sm font-bold">{selected.name}</p><p className="text-[10px] text-slate-400">LIVE · {selected.language}</p></div>
           </div>
-          <button onClick={() => { if (window.history.state?.playerOpen) window.history.back(); else setSelected(null); }} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button>
+          <div className="flex items-center gap-2"><button onClick={() => toggleFavorite(selected)} aria-label={favorites.includes(selected.id) ? 'Remove from My List' : 'Save to My List'} className={`rounded-full px-3 py-2 text-xs font-bold ${favorites.includes(selected.id) ? 'bg-amber-400 text-black' : 'bg-white/10 text-white'}`}>{favorites.includes(selected.id) ? '★ Saved' : '☆ My List'}</button><button onClick={() => { if (window.history.state?.playerOpen) window.history.back(); else setSelected(null); }} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button></div>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
           {selected.url ? <ChannelPlayer channel={selected}/> : <p className="p-6 text-center text-sm text-amber-200">This channel has no stream link.</p>}
