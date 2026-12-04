@@ -2,7 +2,7 @@
   "rules": {
     "channels": {
       ".read": true,
-      ".write": "auth != null"
+      ".write": "auth != null && auth.uid === 'ay7Kjmpa8SUc3LzfZhVCYmEtWPD3'"
     }
   }
 }
