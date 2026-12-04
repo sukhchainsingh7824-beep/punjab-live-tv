@@ -135,12 +135,19 @@ export default function Home() {
   const [category, setCategory] = useState('All');
   const [selected, setSelected] = useState(null);
   const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem('punjab-live-tv-favorites') || '[]'); } catch { return []; } });
+  const [recentIds, setRecentIds] = useState(() => { try { return JSON.parse(localStorage.getItem('punjab-live-tv-recent') || '[]'); } catch { return []; } });
   const [showAll, setShowAll] = useState(true);
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
 
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-favorites', JSON.stringify(favorites)); } catch (error) { console.warn('Could not save favorites:', error); } }, [favorites]);
+  useEffect(() => { try { localStorage.setItem('punjab-live-tv-recent', JSON.stringify(recentIds)); } catch (error) { console.warn('Could not save recent channels:', error); } }, [recentIds]);
+
+  function openChannel(channel) {
+    setRecentIds((current) => [channel.id, ...current.filter((id) => id !== channel.id)].slice(0, 20));
+    setSelected(channel);
+  }
 
   function toggleFavorite(channel) {
     setFavorites((current) => current.includes(channel.id) ? current.filter((id) => id !== channel.id) : [...current, channel.id]);
@@ -366,7 +373,7 @@ export default function Home() {
             {error && <p className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200">{error} <button onClick={syncChannels} className="underline">Try again</button></p>}
             {!loading && !error && liveChannels.length === 0 && <p className="py-10 text-sm text-slate-400">No channels match this filter. Try another category or language.</p>}
             <div className="flex snap-x gap-4 overflow-x-auto pb-4">
-              {liveChannels.map((channel) => <button key={channel.id} onClick={() => setSelected(channel)} className="group w-[190px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500/70 hover:bg-[#182235] sm:w-[220px]">
+              {liveChannels.map((channel) => <button key={channel.id} onClick={() => openChannel(channel)} className="group w-[190px] shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 bg-[#111827] text-left transition hover:border-red-500/70 hover:bg-[#182235] sm:w-[220px]">
                 <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-[#18243a] to-[#050914] p-5">
                   {channel.logo ? <img src={channel.logo} alt="" className="max-h-full max-w-full object-contain drop-shadow-lg" loading="lazy"/> : <ApperIcon name="Tv" size={38} className="text-slate-500"/>}
                   <span className="absolute left-2 top-2 rounded bg-red-600 px-2 py-1 text-[9px] font-black tracking-wider">LIVE</span>
@@ -377,7 +384,8 @@ export default function Home() {
             <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
           </section>
 
-          <section id="my-list"><ChannelRow title="My List · Saved Channels" items={channels.filter((ch) => favorites.includes(ch.id) && ch.url)} onSelect={setSelected} /></section>
+          <ChannelRow title="Recently Watched" items={recentIds.map((id) => channels.find((ch) => ch.id === id)).filter((ch) => ch?.url)} onSelect={openChannel} />
+          <section id="my-list"><ChannelRow title="My List · Saved Channels" items={channels.filter((ch) => favorites.includes(ch.id) && ch.url)} onSelect={openChannel} /></section>
           <ChannelRow title="Cartoon Channels" items={channels.filter((ch) => /kids|cartoon|animation|anime|children|family/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Punjabi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Punjabi') && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />
@@ -392,7 +400,7 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Action and live events</p>
             <h2 className="mt-1 text-2xl font-bold">Sports Channels</h2>
             <div className="mt-5 flex gap-3 overflow-x-auto pb-2">
-              {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).slice(0, 12).map((ch) => <button key={ch.id} onClick={() => setSelected(ch)} className="w-44 shrink-0 rounded-2xl border border-white/10 bg-[#111827] p-4 text-left hover:border-red-500/60"><div className="flex h-20 items-center justify-center rounded-xl bg-[#070d1a]">{ch.logo ? <img src={ch.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Trophy" size={28}/>}</div><p className="mt-3 truncate text-sm font-bold">{ch.name}</p><span className="mt-1 inline-block text-[10px] text-red-300">Open channel →</span></button>)}
+              {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).slice(0, 12).map((ch) => <button key={ch.id} onClick={() => openChannel(ch)} className="w-44 shrink-0 rounded-2xl border border-white/10 bg-[#111827] p-4 text-left hover:border-red-500/60"><div className="flex h-20 items-center justify-center rounded-xl bg-[#070d1a]">{ch.logo ? <img src={ch.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Trophy" size={28}/>}</div><p className="mt-3 truncate text-sm font-bold">{ch.name}</p><span className="mt-1 inline-block text-[10px] text-red-300">Open channel →</span></button>)}
               {channels.filter((ch) => ch.category.toLowerCase().includes('sport')).length === 0 && <p className="text-sm text-slate-400">Sports channels will appear here when available in the live directory.</p>}
             </div>
           </section>
@@ -430,7 +438,7 @@ export default function Home() {
             </div>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {visible.filter((item) => item.url).slice(0, 30).map((item) => <button key={item.id} onClick={() => setSelected(item)} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'}`}>
+            {visible.filter((item) => item.url).slice(0, 30).map((item) => <button key={item.id} onClick={() => openChannel(item)} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'}`}>
               <div className="flex h-10 w-full items-center justify-center">{item.logo ? <img src={item.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Tv" size={20}/>}</div>
               <span className="w-full truncate text-center text-[10px]">{item.name}</span>
             </button>)}
