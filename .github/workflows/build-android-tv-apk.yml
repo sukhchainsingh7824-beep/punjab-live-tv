@@ -46,7 +46,8 @@ jobs:
           text = manifest.read_text()
           if 'android.hardware.touchscreen' not in text:
               text = text.replace('<application', '<uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n    <application', 1)
-          text = text.replace('android:allowBackup="true"', 'android:allowBackup="true" android:banner="@drawable/tv_banner"')
+          if 'android:banner=' not in text:
+              text = text.replace('<application', '<application android:banner="@drawable/tv_banner"', 1)
           text = text.replace('<category android:name="android.intent.category.LAUNCHER" />', '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />')
           text = re.sub(r'(<activity\b[^>]*?)>', lambda m: m.group(1) + ' android:screenOrientation="landscape">', text, count=1)
           manifest.write_text(text)
