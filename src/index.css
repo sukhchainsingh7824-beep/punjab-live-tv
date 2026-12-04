@@ -9,254 +9,82 @@
   text-rendering: optimizeLegibility;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-button,
-a,
-input,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
-
-button {
-  cursor: pointer;
-}
- 
-/* Mobile-first polish for phones */
 @media (max-width: 640px) {
   body { min-width: 320px; overflow-x: hidden; }
   header.sticky {
-    min-height: 0;
-    padding: 12px 14px;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  header.sticky > div:first-child {
-    flex: 0 0 auto;
-    white-space: nowrap;
-    font-size: 19px;
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-  }
-  header.sticky > div:last-child {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    gap: 8px;
-  }
-  header.sticky > div:last-child > div:first-child {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-  header.sticky input {
-    width: 100%;
-    min-width: 0;
-    padding: 10px 14px;
-    font-size: 13px;
-  }
-  header.sticky > div:last-child > button {
-    flex: 0 0 auto;
-    padding: 9px 12px;
-    font-size: 11px;
-  }
-  header.sticky > div:last-child > button:last-child {
-    padding-inline: 12px;
-  }
-  nav.md\\:hidden {
-    gap: 8px;
-    padding: 10px 14px;
-  }
-  nav.md\\:hidden a {
-    padding: 9px 16px;
-    font-size: 12px;
-  }
-  #home {
-    min-height: 0;
-    margin: 14px 12px 0;
-    border-radius: 18px;
-  }
-  #home > div.relative.z-10 {
-    width: 100%;
-    max-width: none;
-    padding: 24px 20px;
-  }
-  #home h1 {
-    font-size: clamp(34px, 9vw, 42px);
-    line-height: 1.04;
-    letter-spacing: -0.045em;
-    overflow-wrap: normal;
-  }
-  #home p {
-    max-width: 100%;
-  }
-  #home .relative.z-10 > p:nth-of-type(2) {
-    margin-top: 12px;
-    font-size: 13px;
-    line-height: 1.55;
-  }
-  #home .relative.z-10 > div:last-child {
-    margin-top: 18px;
-    gap: 9px;
-  }
-  #home .relative.z-10 > div:last-child a {
-    padding: 11px 17px;
-    font-size: 12px;
-  }
-  #channels {
-    padding: 30px 14px;
-  }
-  #channels h2 {
-    font-size: 22px;
-  }
-  #channels > div:first-child {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-  #channels > div:first-child > div:last-child {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    gap: 7px;
-  }
-  #channels select,
-  #channels > div:first-child button {
-    min-width: 0;
-    padding: 9px 10px;
-    font-size: 11px;
-  }
-  #channels > div:nth-child(2) {
-    gap: 7px;
-  }
-  #channels > div:nth-child(2) button {
-    padding: 9px 14px;
-    font-size: 11px;
-  }
-  #channels > div.flex.snap-x > button {
-    width: 148px;
-  }
-  #channels > div.flex.snap-x > button > div:last-child {
-    padding: 10px;
-  }
-  #channels > div.flex.snap-x > button p:first-child {
-    font-size: 12px;
-  }
-}
-
-/* Compact phone viewport: fit more content without oversized blocks */
-@media (max-width: 640px) {
-  html, body, #root { width: 100%; max-width: 100%; overflow-x: clip; }
-  main { min-height: 100dvh; }
-  header.sticky {
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: grid !important;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 8px 10px;
-    padding: 8px 12px !important;
+    gap: 10px !important;
+    width: 100%;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 12px !important;
   }
   header.sticky > div:first-child {
     display: block !important;
-    font-size: 16px !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-    letter-spacing: -0.05em;
-  }
-  header.sticky > div:last-child {
-    display: flex !important;
     width: 100%;
-    min-width: 0;
-    gap: 6px;
-    justify-content: flex-end;
-  }
-  header.sticky input { width: 100% !important; min-width: 0; height: 34px; padding: 7px 10px !important; font-size: 11px !important; }
-  header.sticky > div:last-child > button { min-height: 34px; padding: 6px 9px !important; font-size: 10px !important; white-space: nowrap; }
-  nav.md\\:hidden { padding: 7px 10px !important; gap: 6px !important; }
-  nav.md\\:hidden a { padding: 7px 12px !important; font-size: 10px !important; }
-  #home { min-height: 0 !important; margin: 10px 10px 0 !important; border-radius: 14px !important; }
-  #home > div.relative.z-10 { padding: 17px 15px !important; }
-  #home .relative.z-10 > div:first-child { margin-bottom: 10px !important; gap: 6px !important; }
-  #home .relative.z-10 > div:first-child span { font-size: 8px !important; letter-spacing: .12em !important; }
-  #home .relative.z-10 > p:first-of-type { margin-bottom: 7px !important; font-size: 9px !important; letter-spacing: .18em !important; }
-  #home h1 { font-size: clamp(27px, 7.8vw, 34px) !important; line-height: 1.02 !important; }
-  #home .relative.z-10 > p:nth-of-type(2) { margin-top: 9px !important; font-size: 11px !important; line-height: 1.45 !important; }
-  #home .relative.z-10 > div:last-child { margin-top: 13px !important; gap: 7px !important; }
-  #home .relative.z-10 > div:last-child a { padding: 8px 12px !important; font-size: 10px !important; }
-  #channels { padding: 22px 12px !important; }
-  #channels h2 { font-size: 19px !important; }
-  #channels > div:first-child { gap: 9px !important; margin-bottom: 12px !important; }
-  #channels > div:first-child > div:last-child { gap: 5px !important; }
-  #channels select, #channels > div:first-child button { min-height: 34px; padding: 7px 8px !important; font-size: 9px !important; }
-  #channels > div:nth-child(2) { margin-bottom: 12px !important; gap: 5px !important; }
-  #channels > div:nth-child(2) button { padding: 7px 11px !important; font-size: 10px !important; }
-  #channels > div.flex.snap-x { gap: 9px !important; }
-  #channels > div.flex.snap-x > button { width: 126px !important; border-radius: 10px !important; }
-  #channels > div.flex.snap-x > button > div:last-child { padding: 8px !important; }
-  #channels > div.flex.snap-x > button p:first-child { font-size: 10px !important; }
-  #channels > div.flex.snap-x > button p:last-child { font-size: 9px !important; }
-  section.border-t.border-white\\/10.px-4.py-7 { padding: 18px 12px !important; }
-  section.border-t.border-white\\/10.px-4.py-7 h2 { font-size: 17px !important; }
-}
-
-
-/* Fix crowded, oversized top chrome on mobile */
-@media (max-width: 640px) {
-  header.sticky {
-    height: 62px !important;
-    min-height: 62px !important;
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    gap: 7px !important;
-    padding: 5px 10px !important;
-  }
-  header.sticky > div:first-child {
-    flex: 0 0 auto !important;
-    font-size: 15px !important;
-    line-height: 1 !important;
+    font-size: 19px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    letter-spacing: -0.04em;
   }
   header.sticky > div:last-child {
-    flex: 1 1 auto !important;
-    width: auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px !important;
+    width: 100% !important;
     min-width: 0 !important;
-    justify-content: flex-end !important;
-    gap: 5px !important;
   }
   header.sticky > div:last-child > div:first-child {
-    flex: 1 1 105px !important;
-    width: 105px !important;
-    max-width: 145px !important;
-    min-width: 72px !important;
+    grid-column: 1 / -1;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
   }
   header.sticky input {
-    height: 32px !important;
-    padding: 6px 9px !important;
-    font-size: 10px !important;
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 42px !important;
+    padding: 9px 14px !important;
+    font-size: 14px !important;
   }
   header.sticky > div:last-child > button {
-    min-height: 32px !important;
-    padding: 5px 7px !important;
-    font-size: 9px !important;
+    min-width: 0;
+    min-height: 38px !important;
+    padding: 8px 13px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
   }
   nav.md\\:hidden {
-    min-height: 50px !important;
-    padding: 6px 10px !important;
-    gap: 6px !important;
+    min-height: 48px;
+    padding: 8px 12px !important;
+    gap: 7px !important;
   }
-  nav.md\\:hidden a {
-    padding: 7px 12px !important;
-    font-size: 10px !important;
-  }
+  nav.md\\:hidden a { padding: 8px 13px !important; font-size: 11px !important; }
+  #home { min-height: 0 !important; margin: 12px 10px 0 !important; border-radius: 16px !important; }
+  #home > div.relative.z-10 { width: 100%; max-width: none; padding: 20px 16px !important; }
+  #home h1 { font-size: clamp(30px, 8vw, 40px) !important; line-height: 1.04 !important; }
+  #home .relative.z-10 > p:nth-of-type(2) { margin-top: 10px !important; font-size: 12px !important; line-height: 1.5 !important; }
+  #home .relative.z-10 > div:last-child { margin-top: 15px !important; gap: 8px !important; }
+  #home .relative.z-10 > div:last-child a { padding: 9px 13px !important; font-size: 11px !important; }
+  #channels { padding: 24px 12px !important; }
+  #channels h2 { font-size: 20px !important; }
+  #channels > div:first-child { align-items: flex-start; flex-direction: column; gap: 10px !important; }
+  #channels > div:first-child > div:last-child { width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: 6px !important; }
+  #channels select, #channels > div:first-child button { min-width: 0; min-height: 36px; padding: 8px !important; font-size: 10px !important; }
+  #channels > div.flex.snap-x > button { width: 145px !important; }
+  section.border-t.border-white\\/10.px-4.py-7 { padding: 20px 12px !important; }
+  section.border-t.border-white\\/10.px-4.py-7 h2 { font-size: 19px !important; }
 }
