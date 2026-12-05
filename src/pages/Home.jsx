@@ -25,9 +25,17 @@ function getRows(payload) {
 }
 
 function normalizeLanguage(value) {
-  const codes = Array.isArray(value) ? value : [value];
-  const map = { pan: 'Punjabi', pun: 'Punjabi', pa: 'Punjabi', hin: 'Hindi', hi: 'Hindi', eng: 'English', en: 'English' };
-  return [...new Set(codes.map((code) => map[String(code).toLowerCase()] || map[String(code).toLowerCase().split('-')[0]]).filter(Boolean))];
+  const values = Array.isArray(value) ? value : [value];
+  const codes = values.flatMap((item) => String(item || '').split(/[;,|]/).map((part) => part.trim()).filter(Boolean));
+  const map = {
+    pan: 'Punjabi', pun: 'Punjabi', pa: 'Punjabi', punjabi: 'Punjabi',
+    hin: 'Hindi', hi: 'Hindi', hindi: 'Hindi',
+    eng: 'English', en: 'English', english: 'English'
+  };
+  return [...new Set(codes.map((code) => {
+    const normalized = String(code).toLowerCase();
+    return map[normalized] || map[normalized.split('-')[0]];
+  }).filter(Boolean))];
 }
 
 function normalizeLogoName(value) {
