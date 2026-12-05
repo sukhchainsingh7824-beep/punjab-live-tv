@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import ApperIcon from '../components/ApperIcon';
 import Hls from 'hls.js';
 import { get, ref, push, set, update, remove, onDisconnect } from 'firebase/database';
-import { signInAnonymously } from 'firebase/auth';
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { auth, database, firebaseReady } from '../firebase';
 
 const DATA_URL = 'https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/all.json';
@@ -102,7 +102,7 @@ function ChannelPlayer({ channel, analyticsConsent }) {
     let stopped = false;
     let authPromise = Promise.resolve(null);
     if (firebaseReady && auth && database) {
-      authPromise = (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth))
+      authPromise = (auth.currentUser ? Promise.resolve(auth.currentUser) : Promise.resolve(null))
         .then(async (credential) => {
           session.uid = credential.user.uid;
           if (analyticsConsent === 'yes' && !stopped) {
@@ -283,6 +283,28 @@ export default function Home() {
   const [voiceStatus, setVoiceStatus] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
   const [analyticsConsent, setAnalyticsConsent] = useState(() => localStorage.getItem('punjab-live-tv-analytics-consent') || '');
+  const [accountUser, setAccountUser] = useState(auth.currentUser);
+  const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState('signup');
+  const [accountName, setAccountName] = useState('');
+  const [accountEmail, setAccountEmail] = useState('');
+  const [accountPassword, setAccountPassword] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  useEffect(() => onAuthStateChanged(auth, (user) => { setAccountUser(user); setAuthReady(true); }), []);
+  async function submitAccount(event) {
+    event.preventDefault(); setAuthBusy(true); setAuthMessage('');
+    try {
+      if (authMode === 'signup') {
+        if (accountPassword.length < 6) throw new Error('Password ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।');
+        const credential = await createUserWithEmailAndPassword(auth, accountEmail.trim(), accountPassword);
+        if (accountName.trim()) await updateProfile(credential.user, { displayName: accountName.trim() });
+      } else await signInWithEmailAndPassword(auth, accountEmail.trim(), accountPassword);
+    } catch (error) {
+      const messages = {'auth/email-already-in-use':'ਇਹ ਈਮੇਲ ਪਹਿਲਾਂ ਹੀ ਰਜਿਸਟਰ ਹੈ। Login ਕਰੋ।','auth/invalid-email':'ਈਮੇਲ ਠੀਕ ਨਹੀਂ ਹੈ।','auth/weak-password':'ਪਾਸਵਰਡ ਘੱਟੋ-ਘੱਟ 6 ਅੱਖਰਾਂ ਦਾ ਰੱਖੋ।','auth/invalid-credential':'ਈਮੇਲ ਜਾਂ ਪਾਸਵਰਡ ਗਲਤ ਹੈ।','auth/network-request-failed':'ਇੰਟਰਨੈੱਟ ਕਨੈਕਸ਼ਨ ਚੈੱਕ ਕਰੋ।'};
+      setAuthMessage(messages[error.code] || error.message || 'ਖਾਤਾ ਖੋਲ੍ਹਣ ਵਿੱਚ ਸਮੱਸਿਆ ਆਈ।');
+    } finally { setAuthBusy(false); }
+  }
 
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-favorites', JSON.stringify(favorites)); } catch (error) { console.warn('Could not save favorites:', error); } }, [favorites]);
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-recent', JSON.stringify(recentIds)); } catch (error) { console.warn('Could not save recent channels:', error); } }, [recentIds]);
@@ -539,6 +561,9 @@ export default function Home() {
     { title: 'World Sports', subtitle: 'Live sports channels', query: 'Sports' },
     { title: 'Movie Trailers', subtitle: 'Official trailers and previews', query: 'Trailers' },
   ];
+
+  if (!authReady) return <main className="min-h-screen grid place-items-center bg-[#050914] text-white"><p className="text-sm text-slate-300">Punjab Live TV ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…</p></main>;
+  if (!accountUser) return <main className="min-h-screen bg-[#050914] px-4 py-10 text-white"><div className="mx-auto mt-8 max-w-md rounded-3xl border border-white/10 bg-[#111827] p-6 shadow-2xl"><div className="mb-6 text-center"><div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-red-600"><ApperIcon name="Tv" size={30}/></div><p className="text-xs font-black uppercase tracking-[.25em] text-red-400">Punjab Live TV</p><h1 className="mt-2 text-2xl font-black">{authMode === 'signup' ? 'Create your account' : 'Welcome back'}</h1><p className="mt-2 text-sm text-slate-400">ਚੈਨਲ ਦੇਖਣ ਲਈ ਇੱਕ ਵਾਰ ਖਾਤਾ ਬਣਾਓ ਜਾਂ Login ਕਰੋ। ਅਗਲੀ ਵਾਰ ਆਮ ਤੌਰ 'ਤੇ ਆਪਣੇ ਆਪ Login ਰਹੋਗੇ।</p></div><div className="mb-4 grid grid-cols-2 rounded-xl bg-black/30 p-1"><button type="button" onClick={()=>{setAuthMode('signup');setAuthMessage('')}} className={authMode==='signup'?'rounded-lg bg-red-600 p-2 text-sm font-bold':'p-2 text-sm text-slate-400'}>Sign Up</button><button type="button" onClick={()=>{setAuthMode('login');setAuthMessage('')}} className={authMode==='login'?'rounded-lg bg-red-600 p-2 text-sm font-bold':'p-2 text-sm text-slate-400'}>Login</button></div><form onSubmit={submitAccount} className="space-y-3">{authMode==='signup'&&<input autoComplete="name" value={accountName} onChange={e=>setAccountName(e.target.value)} placeholder="Your name (optional)" className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm" maxLength={60}/>}<input type="email" autoComplete="email" required value={accountEmail} onChange={e=>setAccountEmail(e.target.value)} placeholder="Email address" className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm"/><input type="password" autoComplete={authMode==='signup'?'new-password':'current-password'} required minLength={6} value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} placeholder="Password (minimum 6 characters)" className="w-full rounded-xl border border-white/10 bg-black/30 p-3 text-sm"/><button disabled={authBusy} className="w-full rounded-xl bg-red-600 p-3 font-bold disabled:opacity-50">{authBusy?'Please wait…':authMode==='signup'?'Create Account':'Login & Watch'}</button></form>{authMessage&&<p className="mt-3 rounded-lg bg-amber-500/10 p-3 text-sm text-amber-200">{authMessage}</p>}<p className="mt-5 text-center text-[11px] leading-5 text-slate-500">ਤੁਹਾਡਾ ਖਾਤਾ ਇਸ ਡਿਵਾਈਸ 'ਤੇ Login ਰੱਖਿਆ ਜਾਵੇਗਾ। Shared device ਹੋਵੇ ਤਾਂ ਵਰਤੋਂ ਤੋਂ ਬਾਅਦ Logout ਕਰੋ।</p></div></main>;
 
   return (
     <main className="min-h-screen bg-[#050914] text-white">
