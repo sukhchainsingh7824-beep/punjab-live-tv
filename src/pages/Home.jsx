@@ -79,7 +79,7 @@ function normalizeChannel(item, index) {
 }
 
 
-function ChannelPlayer({ channel }) {
+function ChannelPlayer({ channel, analyticsConsent }) {
   const videoRef = useRef(null);
   const [playError, setPlayError] = useState('');
   const [playNotice, setPlayNotice] = useState('');
@@ -105,7 +105,7 @@ function ChannelPlayer({ channel }) {
       authPromise = (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth))
         .then(async (credential) => {
           session.uid = credential.user.uid;
-          if (localStorage.getItem('punjab-live-tv-analytics-consent') === 'yes' && !stopped) {
+          if (analyticsConsent === 'yes' && !stopped) {
             const presenceKey = push(ref(database, 'liveSessions')).key;
             presenceRef = ref(database, 'liveSessions/' + presenceKey);
             const presence = {
@@ -116,9 +116,9 @@ function ChannelPlayer({ channel }) {
               deviceType: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Mobile' : 'TV / Desktop',
               lastSeen: Date.now()
             };
-            await onDisconnect(presenceRef).remove();
             if (!stopped) {
               await set(presenceRef, presence);
+              await onDisconnect(presenceRef).remove();
               heartbeatTimer = window.setInterval(() => {
                 if (presenceRef && !stopped) update(presenceRef, { lastSeen: Date.now() }).catch((error) => console.warn('Presence heartbeat failed:', error));
               }, 30000);
@@ -223,7 +223,7 @@ function ChannelPlayer({ channel }) {
       video.removeAttribute('src');
       video.load();
     };
-  }, [channel?.id, channel?.url]);
+  }, [channel?.id, channel?.url, analyticsConsent]);
   return (
     <div className="flex h-full w-full flex-col items-center justify-center">      <video ref={videoRef} controls playsInline className="h-full max-h-full w-full bg-black object-contain" />
       {playError && <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">{playError}</p>}
@@ -668,7 +668,7 @@ export default function Home() {
           <div className="flex items-center gap-2"><button onClick={() => toggleFavorite(selected)} aria-label={favorites.includes(selected.id) ? 'Remove from My List' : 'Save to My List'} className={`rounded-full px-3 py-2 text-xs font-bold ${favorites.includes(selected.id) ? 'bg-amber-400 text-black' : 'bg-white/10 text-white'}`}>{favorites.includes(selected.id) ? '★ Saved' : '☆ My List'}</button><button onClick={async () => { const shareData = { title: selected.name + ' · Punjab Live TV', text: 'Watch ' + selected.name + ' on Punjab Live TV', url: window.location.href.split('#')[0] }; try { if (navigator.share) await navigator.share(shareData); else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareData.text + ' — ' + shareData.url); setVoiceStatus('Channel link copied.'); } else setVoiceStatus('Sharing is not supported in this browser.'); } catch (error) { if (error?.name !== 'AbortError') setVoiceStatus('Could not share this channel.'); } }} aria-label="Share channel" className="rounded-full bg-white/10 px-3 py-2 text-xs font-bold">Share</button><button onClick={() => { if (window.history.state?.playerOpen) window.history.back(); else setSelected(null); }} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button></div>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
-          {selected.url ? <ChannelPlayer channel={selected}/> : <p className="p-6 text-center text-sm text-amber-200">This channel has no stream link.</p>}
+          {selected.url ? <ChannelPlayer channel={selected} analyticsConsent={analyticsConsent}/> : <p className="p-6 text-center text-sm text-amber-200">This channel has no stream link.</p>}
         </div>
         <div className="border-t border-white/10 bg-[#080d18] px-3 py-3">
           <div className="mb-2 flex items-center justify-between gap-2">
