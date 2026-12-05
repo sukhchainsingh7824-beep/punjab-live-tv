@@ -75,7 +75,7 @@ function ChannelPlayer({ channel }) {
         .catch((error) => { console.warn('Playback analytics sign-in unavailable:', error); return null; });
     }
     const record = async (eventName, extra = {}) => {
-      if (!firebaseReady || !database) return;
+      if (!firebaseReady || !database || localStorage.getItem('punjab-live-tv-analytics-consent') !== 'yes') return;
       const uid = session.uid || await authPromise;
       if (!uid) return;
       const eventRef = push(ref(database, 'playbackEvents/' + uid));
@@ -214,6 +214,7 @@ export default function Home() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [analyticsConsent, setAnalyticsConsent] = useState(() => localStorage.getItem('punjab-live-tv-analytics-consent') || '');
 
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-favorites', JSON.stringify(favorites)); } catch (error) { console.warn('Could not save favorites:', error); } }, [favorites]);
   useEffect(() => { try { localStorage.setItem('punjab-live-tv-recent', JSON.stringify(recentIds)); } catch (error) { console.warn('Could not save recent channels:', error); } }, [recentIds]);
@@ -560,6 +561,7 @@ export default function Home() {
             <p className="mt-4 text-xs text-slate-500">Movies will be shown here after authorized movie sources or uploads are added by the admin.</p>
           </section>
 
+          {!analyticsConsent && <section className="mx-4 my-5 rounded-xl border border-white/10 bg-[#111827] p-4 text-xs text-slate-300 lg:mx-8"><p className="font-bold text-white">Playback quality diagnostics (optional)</p><p className="mt-1 leading-5">If you agree, we record channel name, playback start/stop, buffering and playback errors to help improve service. We do not record what you watch outside this app. You can continue without sharing diagnostics.</p><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','yes'); setAnalyticsConsent('yes'); }} className="rounded-lg bg-red-600 px-3 py-2 font-bold text-white">Allow diagnostics</button><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','no'); setAnalyticsConsent('no'); }} className="rounded-lg border border-white/20 px-3 py-2">No thanks</button></div></section>}
           <footer className="border-t border-white/10 px-4 py-7 text-xs text-slate-500 lg:px-8">Punjab Live TV · Free to explore · Stream availability depends on broadcaster permissions.</footer>
         </div>
       </div>
