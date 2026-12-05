@@ -34,6 +34,22 @@ function normalizeLogoName(value) {
   return String(value || '').toLowerCase().replace(/\\b(hd|uhd|4k|fhd)\\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
+function getDisplayCategory(channel) {
+  const text = `${channel.name} ${channel.category}`.toLowerCase();
+  const isHindi = channel.language.split(', ').includes('Hindi');
+  if (isHindi && /movie|cinema|film/.test(text)) return channel.isHd ? 'Hindi Movies HD' : 'Hindi Movies';
+  if (isHindi && /serial|drama|series|entertainment|general/.test(text)) return 'Hindi Serials';
+  if (isHindi) return 'Hindi Entertainment';
+  if (/news/.test(text)) return 'News';
+  if (/sport/.test(text)) return 'Sports';
+  if (/music/.test(text)) return 'Music';
+  if (/kids|cartoon|animation|children/.test(text)) return 'Kids';
+  if (/religious|faith|worship|spiritual/.test(text)) return 'Religious';
+  if (/documentary|science|nature/.test(text)) return 'Documentary';
+  if (channel.language.split(', ').includes('Punjabi')) return 'Punjabi';
+  return channel.category || 'General';
+}
+
 function normalizeChannel(item, index) {
   const name = pick(item, ['name', 'title', 'channel', 'display_name']) || 'Unnamed channel';
   const url = pick(item, ['url', 'stream', 'stream_url', 'src', 'playback_url', 'embed_url']) || item.sources?.streams?.[0] || item.sources?.youtube?.[0] || '';
@@ -44,9 +60,11 @@ function normalizeChannel(item, index) {
   const language = normalizeLanguage(rawLanguages).join(', ') || 'Other';
   const category = pick(item, ['category', 'group', 'genre', '_category']) || 'General';
   const quality = pick(item, ['quality', 'resolution', 'video_quality', 'definition']).toLowerCase();
-  const is4k = /4k|2160|uhd/.test([quality, name, url].join(' ').toLowerCase());
+  const qualityText = [quality, name, url].join(' ').toLowerCase();
+  const is4k = /4k|2160|uhd/.test(qualityText);
+  const isHd = is4k || /\bhd\b|1080|720|fhd/.test(qualityText);
   const stableId = item.id || item.nanoid || item.slug || `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${url.slice(0, 48)}`;
-  return { id: String(stableId), name, url, logo, country, language, category, is4k };
+  return { id: String(stableId), name, url, logo, country, language, category, is4k, isHd };
 }
 
 
@@ -177,8 +195,7 @@ function ChannelLogo({ channel, className = '' }) {
 }
 
 function ChannelRow({ title, items, onSelect }) {
-  if (!items.length) return null;
-  return (
+  if (!items.length) return null;  return (
     <section className="border-t border-white/10 px-4 py-7 lg:px-8">
       <div className="mb-4 flex items-end justify-between">
         <div><p className="text-[10px] font-black uppercase tracking-[.25em] text-red-400">Punjab Live TV</p><h2 className="mt-1 text-xl font-black text-white">{title}</h2></div>
@@ -357,8 +374,7 @@ export default function Home() {
         const key = channel.url || `${channel.name.toLowerCase()}-${channel.country}`;
         const existing = byId.get(key);
         if (existing) existing.category = [...new Set([...existing.category.split(', '), channel.category])].join(', ');
-        else byId.set(key, channel);
-      });
+        else byId.set(key, channel);      });
       const parsed = Array.from(byId.values()).map((channel) => ({
         ...channel,
         logo: channel.logo || logoByName.get(normalizeLogoName(channel.name)) || ''
@@ -368,7 +384,10 @@ export default function Home() {
         return !nonLiveTerms.test(text);
       });
       if (!parsed.length) throw new Error('No live TV channels are available in the directory right now.');
-      setChannels(parsed);
+      setChannels(parsed.sort((a, b) => a.name.localeCompare(b.name)).map((channel, index) => ({
+        ...channel,
+        channelNumber: String(index + 1).padStart(3, '0')
+      })));
       setLastSync(new Date());
     } catch (err) {
       setError(err.message || 'Could not load channel data.');
@@ -391,13 +410,13 @@ export default function Home() {
   }, []);
 
   const languages = ['All', 'Punjabi', 'Hindi', 'English'];
-  const categories = ['All', 'News', 'Sports', 'Entertainment', 'Movies', 'Music', 'Kids', 'Religious', 'Documentary', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
+  const categories = ['All', 'Hindi Serials', 'Hindi Movies HD', 'Hindi Movies', 'Hindi Entertainment', 'Punjabi', 'News', 'Sports', 'Music', 'Kids', 'Religious', 'Documentary', 'English', 'Entertainment', 'Movies', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
   const visible = useMemo(() => channels.filter((channel) => {
     const matchesQuality = showAll || channel.is4k;
-    const searchText = `${channel.name} ${channel.language} ${channel.country} ${channel.category}`.toLowerCase();
+    const searchText = `${channel.channelNumber || ''} ${channel.name} ${channel.language} ${channel.country} ${channel.category} ${getDisplayCategory(channel)}`.toLowerCase();
     const matchesSearch = searchText.includes(query.trim().toLowerCase());
     const matchesLanguage = language === 'All' || channel.language.split(', ').includes(language);
-    const matchesCategory = category === 'All' || channel.category.toLowerCase().includes(category.toLowerCase());
+    const matchesCategory = category === 'All' || getDisplayCategory(channel) === category || channel.category.toLowerCase().includes(category.toLowerCase());
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
   }), [channels, showAll, query, language, category]);
 
@@ -512,7 +531,7 @@ export default function Home() {
               <div><p className="text-xs font-bold uppercase tracking-[.25em] text-red-400">Watch now</p><h2 className="mt-1 text-2xl font-bold">Live TV Channels</h2></div>
               <div className="flex flex-wrap gap-2">
                 <select value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-lg border border-white/15 bg-[#111827] px-3 py-2 text-xs text-white">{languages.map((x) => <option key={x}>{x}</option>)}</select>
-                <button onClick={() => setShowAll((value) => !value)} aria-pressed={!showAll} className={`rounded-lg border px-3 py-2 text-xs font-bold transition ${!showAll ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 hover:bg-white/10'}`}>4K Only</button>
+                <button onClick={() => setShowAll((value) => !value)} aria-pressed={!showAll} className={`rounded-lg border px-3 py-2 text-xs font-bold transition ${!showAll ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 hover:bg-white/10'}`}>HD Only</button>
                 <button onClick={syncChannels} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="RefreshCw" size={14} className="mr-1 inline"/> Refresh</button>
               </div>
             </div>
@@ -527,7 +546,7 @@ export default function Home() {
                 <div className="relative flex aspect-video items-center justify-center overflow-hidden bg-gradient-to-br from-[#18243a] to-[#050914] p-5">
                   <ChannelLogo channel={channel} />
                     </div>
-                <div className="p-3"><p className="truncate text-sm font-bold">{channel.name}</p><p className="mt-1 truncate text-[11px] text-slate-400">{channel.language} · {channel.country}</p></div>
+                <div className="p-3"><div className="mb-1 flex items-center justify-between gap-2"><span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-black tracking-wider text-amber-200">{channel.channelNumber}</span>{channel.isHd && <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[9px] font-black text-emerald-300">HD</span>}</div><p className="truncate text-sm font-bold">{channel.name}</p><p className="mt-1 truncate text-[11px] text-slate-400">{getDisplayCategory(channel)} · {channel.country}</p></div>
               </button>)}
             </div>
             <p className="mt-4 text-xs text-slate-500">Showing {liveChannels.length} of {visible.length} channels · {channels.length} in directory</p>
@@ -537,8 +556,7 @@ export default function Home() {
           <section id="my-list"><ChannelRow title="My List · Saved Channels" items={channels.filter((ch) => favorites.includes(ch.id) && ch.url)} onSelect={openChannel} /></section>
           <ChannelRow title="Cartoon Channels" items={channels.filter((ch) => /kids|cartoon|animation|anime|children|family/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Punjabi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Punjabi') && ch.url)} onSelect={setSelected} />
-          <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />
-          <ChannelRow title="English Channels" items={channels.filter((ch) => ch.language.split(', ').includes('English') && ch.url)} onSelect={setSelected} />
+          <ChannelRow title="Hindi Channels" items={channels.filter((ch) => ch.language.split(', ').includes('Hindi') && ch.url)} onSelect={setSelected} />          <ChannelRow title="English Channels" items={channels.filter((ch) => ch.language.split(', ').includes('English') && ch.url)} onSelect={setSelected} />
 
           <ChannelRow title="News Channels" items={channels.filter((ch) => /news/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
           <ChannelRow title="Music Channels" items={channels.filter((ch) => /music/i.test(ch.category + ' ' + ch.name) && ch.url)} onSelect={setSelected} />
