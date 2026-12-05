@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ApperIcon from '../components/ApperIcon';
 import Hls from 'hls.js';
-import { get, ref, push, set } from 'firebase/database';
+import { get, ref, push, set, update, remove, onDisconnect } from 'firebase/database';
 import { signInAnonymously } from 'firebase/auth';
 import { auth, database, firebaseReady } from '../firebase';
 
@@ -97,11 +97,36 @@ function ChannelPlayer({ channel }) {
     session.errors = 0;
     setPlayError('');
     setPlayNotice('');
+    let presenceRef = null;
+    let heartbeatTimer = null;
+    let stopped = false;
     let authPromise = Promise.resolve(null);
     if (firebaseReady && auth && database) {
       authPromise = (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth))
-        .then((credential) => { session.uid = credential.user.uid; return credential.user.uid; })
-        .catch((error) => { console.warn('Playback analytics sign-in unavailable:', error); return null; });
+        .then(async (credential) => {
+          session.uid = credential.user.uid;
+          if (localStorage.getItem('punjab-live-tv-analytics-consent') === 'yes' && !stopped) {
+            const presenceKey = push(ref(database, 'liveSessions')).key;
+            presenceRef = ref(database, 'liveSessions/' + presenceKey);
+            const presence = {
+              uid: session.uid,
+              channelId: session.channelId || '',
+              channelName: session.channelName || 'Unknown',
+              status: 'connecting',
+              deviceType: /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 'Mobile' : 'TV / Desktop',
+              lastSeen: Date.now()
+            };
+            await onDisconnect(presenceRef).remove();
+            if (!stopped) {
+              await set(presenceRef, presence);
+              heartbeatTimer = window.setInterval(() => {
+                if (presenceRef && !stopped) update(presenceRef, { lastSeen: Date.now() }).catch((error) => console.warn('Presence heartbeat failed:', error));
+              }, 30000);
+            }
+          }
+          return credential.user.uid;
+        })
+        .catch((error) => { console.warn('Playback sign-in or presence unavailable:', error); return null; });
     }
     const record = async (eventName, extra = {}) => {
       if (!firebaseReady || !database || localStorage.getItem('punjab-live-tv-analytics-consent') !== 'yes') return;
@@ -123,7 +148,16 @@ function ChannelPlayer({ channel }) {
       setPlayError('This channel has no playable stream link in the directory.');
       return undefined;
     }
+    const setPresenceStatus = (status) => {
+      if (presenceRef) update(presenceRef, {
+        channelId: session.channelId || '',
+        channelName: session.channelName || 'Unknown',
+        status,
+        lastSeen: Date.now()
+      }).catch((error) => console.warn('Presence update failed:', error));
+    };
     const onPlaying = () => {
+      setPresenceStatus('playing');
       if (session.bufferStartedAt) {
         session.bufferingMs += Date.now() - session.bufferStartedAt;
         session.bufferStartedAt = null;
@@ -136,7 +170,7 @@ function ChannelPlayer({ channel }) {
         record('buffer_start');
       }
     };
-    const onPause = () => record('paused');
+    const onPause = () => { setPresenceStatus('paused'); record('paused'); };
     const onError = () => { session.errors += 1; record('playback_error'); };
     video.addEventListener('playing', onPlaying);
     video.addEventListener('waiting', onWaiting);
@@ -176,6 +210,9 @@ function ChannelPlayer({ channel }) {
       cancelled = true;
       if (session.bufferStartedAt) session.bufferingMs += Date.now() - session.bufferStartedAt;
       record('channel_close');
+      stopped = true;
+      if (heartbeatTimer) window.clearInterval(heartbeatTimer);
+      if (presenceRef) remove(presenceRef).catch((error) => console.warn('Presence cleanup failed:', error));
       video.removeEventListener('playing', onPlaying);
       video.removeEventListener('waiting', onWaiting);
       video.removeEventListener('stalled', onWaiting);
@@ -617,7 +654,7 @@ export default function Home() {
             <p className="mt-4 text-xs text-slate-500">Movies will be shown here after authorized movie sources or uploads are added by the admin.</p>
           </section>
 
-          {!analyticsConsent && <section className="mx-4 my-5 rounded-xl border border-white/10 bg-[#111827] p-4 text-xs text-slate-300 lg:mx-8"><p className="font-bold text-white">Playback quality diagnostics (optional)</p><p className="mt-1 leading-5">If you agree, we record channel name, playback start/stop, buffering and playback errors to help improve service. We do not record what you watch outside this app. You can continue without sharing diagnostics.</p><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','yes'); setAnalyticsConsent('yes'); }} className="rounded-lg bg-red-600 px-3 py-2 font-bold text-white">Allow diagnostics</button><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','no'); setAnalyticsConsent('no'); }} className="rounded-lg border border-white/20 px-3 py-2">No thanks</button></div></section>}
+          {!analyticsConsent && <section className="mx-4 my-5 rounded-xl border border-white/10 bg-[#111827] p-4 text-xs text-slate-300 lg:mx-8"><p className="font-bold text-white">Live channel and playback diagnostics (optional)</p><p className="mt-1 leading-5">If you agree, we show your active channel session in the administrator's Live Monitoring panel and record playback start/stop, buffering and errors. We store an anonymous app ID, device type and channel name. You can continue without sharing diagnostics.</p><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','yes'); setAnalyticsConsent('yes'); }} className="rounded-lg bg-red-600 px-3 py-2 font-bold text-white">Allow diagnostics</button><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','no'); setAnalyticsConsent('no'); }} className="rounded-lg border border-white/20 px-3 py-2">No thanks</button></div></section>}
           <footer className="border-t border-white/10 px-4 py-7 text-xs text-slate-500 lg:px-8">Punjab Live TV · Free to explore · Stream availability depends on broadcaster permissions.</footer>
         </div>
       </div>
