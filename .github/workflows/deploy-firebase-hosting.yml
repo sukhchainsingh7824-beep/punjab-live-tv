@@ -12,6 +12,7 @@ on:
       - "package.json"
       - "vite.config.js"
       - "firebase.json"
+      - "database.rules.json"
       - ".github/workflows/deploy-firebase-hosting.yml"
 
 permissions:
@@ -44,4 +45,4 @@ jobs:
         run: npm install --global firebase-tools
 
       - name: Deploy website
-        run: firebase deploy --only hosting --project punjab-live-tv --non-interactive
+        run: firebase deploy --only hosting,database --project punjab-live-tv --non-interactive
