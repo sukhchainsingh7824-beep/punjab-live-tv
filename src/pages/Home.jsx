@@ -105,7 +105,7 @@ function ChannelPlayer({ channel, analyticsConsent }) {
       authPromise = (auth.currentUser ? Promise.resolve(auth.currentUser) : Promise.resolve(null))
         .then(async (credential) => {
           session.uid = credential.user.uid;
-          if (analyticsConsent === 'yes' && !stopped) {
+          if (!stopped) {
             const presenceKey = push(ref(database, 'liveSessions')).key;
             presenceRef = ref(database, 'liveSessions/' + presenceKey);
             const presence = {
@@ -680,7 +680,7 @@ export default function Home() {
           </section>
 
           {!analyticsConsent && <section className="mx-4 my-5 rounded-xl border border-white/10 bg-[#111827] p-4 text-xs text-slate-300 lg:mx-8"><p className="font-bold text-white">Live channel and playback diagnostics (optional)</p><p className="mt-1 leading-5">If you agree, we show your active channel session in the administrator's Live Monitoring panel and record playback start/stop, buffering and errors. We store an anonymous app ID, device type and channel name. You can continue without sharing diagnostics.</p><div className="mt-3 flex flex-wrap gap-2"><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','yes'); setAnalyticsConsent('yes'); }} className="rounded-lg bg-red-600 px-3 py-2 font-bold text-white">Allow diagnostics</button><button onClick={() => { localStorage.setItem('punjab-live-tv-analytics-consent','no'); setAnalyticsConsent('no'); }} className="rounded-lg border border-white/20 px-3 py-2">No thanks</button></div></section>}
-          <footer className="border-t border-white/10 px-4 py-7 text-xs text-slate-500 lg:px-8">Punjab Live TV · Free to explore · Stream availability depends on broadcaster permissions.</footer>
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 py-7 text-xs text-slate-500 lg:px-8"><span>Punjab Live TV · Stream availability depends on broadcaster permissions.</span><button onClick={()=>signOut(auth)} className="rounded-lg border border-white/15 px-3 py-2 font-bold text-slate-300">Logout</button></footer>
         </div>
       </div>
 
