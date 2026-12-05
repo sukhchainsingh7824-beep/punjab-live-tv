@@ -415,7 +415,7 @@ export default function Home() {
     const matchesQuality = showAll || channel.isHd;
     const searchText = `${channel.channelNumber || ''} ${channel.name} ${channel.language} ${channel.country} ${channel.category} ${getDisplayCategory(channel)}`.toLowerCase();
     const matchesSearch = searchText.includes(query.trim().toLowerCase());
-    const matchesLanguage = language === 'All' || channel.language.split(', ').includes(language);
+    const matchesLanguage = language === 'All' || channel.language === language;
     const matchesCategory = category === 'All' || getDisplayCategory(channel) === category || (language === 'All' && channel.category.toLowerCase().includes(category.toLowerCase()));
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
   }), [channels, showAll, query, language, category]);
