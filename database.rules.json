@@ -2,7 +2,17 @@
   "rules": {
     "channels": {
       ".read": true,
-      ".write": "auth != null && auth.uid === 'ay7Kjmpa8SUc3LzfZhVCYmEtWPD3'"
+      ".write": "auth != null && auth.uid == 'ay7Kjmpa8SUc3LzfZhVCYmEtWPD3'"
+    },
+    "customers": {
+      ".read": "auth != null && auth.uid == 'ay7Kjmpa8SUc3LzfZhVCYmEtWPD3'",
+      ".write": "auth != null && auth.uid == 'ay7Kjmpa8SUc3LzfZhVCYmEtWPD3'"
+    },
+    "playbackEvents": {
+      ".read": "auth != null && auth.uid == 'ay7Kjmpa8SUc3LzfZhVCYmEtWPD3'",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
     }
   }
 }
