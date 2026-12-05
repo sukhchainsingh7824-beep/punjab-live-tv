@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ApperIcon from '../components/ApperIcon';
 import Hls from 'hls.js';
-import { get, ref } from 'firebase/database';
-import { database, firebaseReady } from '../firebase';
+import { get, ref, push, set } from 'firebase/database';
+import { signInAnonymously } from 'firebase/auth';
+import { auth, database, firebaseReady } from '../firebase';
 
 const DATA_URL = 'https://raw.githubusercontent.com/famelack/famelack-data/main/tv/categories/all.json';
 
@@ -53,53 +54,110 @@ function ChannelPlayer({ channel }) {
   const videoRef = useRef(null);
   const [playError, setPlayError] = useState('');
   const [playNotice, setPlayNotice] = useState('');
+  const sessionRef = useRef({ uid: null, startedAt: Date.now(), bufferingMs: 0, bufferStartedAt: null, errors: 0, channelId: channel?.id, channelName: channel?.name });
   useEffect(() => {
     let hls;
     let cancelled = false;
+    const video = videoRef.current;
+    const session = sessionRef.current;
+    session.startedAt = Date.now();
+    session.channelId = channel?.id;
+    session.channelName = channel?.name;
+    session.bufferingMs = 0;
+    session.bufferStartedAt = null;
+    session.errors = 0;
     setPlayError('');
     setPlayNotice('');
-    const video = videoRef.current;
+    let authPromise = Promise.resolve(null);
+    if (firebaseReady && auth && database) {
+      authPromise = (auth.currentUser ? Promise.resolve(auth.currentUser) : signInAnonymously(auth))
+        .then((credential) => { session.uid = credential.user.uid; return credential.user.uid; })
+        .catch((error) => { console.warn('Playback analytics sign-in unavailable:', error); return null; });
+    }
+    const record = async (eventName, extra = {}) => {
+      if (!firebaseReady || !database) return;
+      const uid = session.uid || await authPromise;
+      if (!uid) return;
+      const eventRef = push(ref(database, 'playbackEvents/' + uid));
+      await set(eventRef, {
+        channelId: session.channelId || '',
+        channelName: session.channelName || 'Unknown',
+        event: eventName,
+        at: Date.now(),
+        durationSeconds: Math.max(0, Math.round((Date.now() - session.startedAt) / 1000)),
+        bufferingSeconds: Math.round(session.bufferingMs / 1000),
+        errorCount: session.errors,
+        ...extra
+      }).catch((error) => console.warn('Playback analytics write failed:', error));
+    };
     if (!video || !channel?.url) {
       setPlayError('This channel has no playable stream link in the directory.');
       return undefined;
     }
-    const tryAutoPlay = () => {
-      if (cancelled) return;
-      video.play().catch(() => {
-        setPlayNotice('Auto-play was blocked by your browser. Press Play once to start the channel.');
-      });
+    const onPlaying = () => {
+      if (session.bufferStartedAt) {
+        session.bufferingMs += Date.now() - session.bufferStartedAt;
+        session.bufferStartedAt = null;
+        record('buffer_end');
+      } else record('playing');
     };
-    const start = async () => {
+    const onWaiting = () => {
+      if (!session.bufferStartedAt) {
+        session.bufferStartedAt = Date.now();
+        record('buffer_start');
+      }
+    };
+    const onPause = () => record('paused');
+    const onError = () => { session.errors += 1; record('playback_error'); };
+    video.addEventListener('playing', onPlaying);
+    video.addEventListener('waiting', onWaiting);
+    video.addEventListener('stalled', onWaiting);
+    video.addEventListener('pause', onPause);
+    video.addEventListener('error', onError);
+    record('channel_open');
+    const tryAutoPlay = () => {
+      if (!cancelled) video.play().catch(() => setPlayNotice('Auto-play was blocked. Press Play to start.'));
+    };
+    const start = () => {
       try {
-        if (cancelled) return;
         video.addEventListener('canplay', tryAutoPlay, { once: true });
         if (Hls.isSupported()) {
           hls = new Hls({ enableWorker: true });
           hls.loadSource(channel.url);
           hls.attachMedia(video);
           hls.on(Hls.Events.ERROR, (_event, data) => {
-            if (data.fatal) setPlayError('Stream could not play. It may be offline, blocked, or unsupported.');
+            if (data.fatal) {
+              session.errors += 1;
+              record('hls_fatal_error', { errorType: data.type || 'unknown', errorDetails: data.details || '' });
+              setPlayError('Stream could not play. It may be offline, blocked, or unsupported.');
+            }
           });
         } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
           video.src = channel.url;
           video.load();
-        } else {
-          setPlayError('This browser does not support this stream format.');
-        }
+        } else setPlayError('This browser does not support this stream format.');
       } catch (error) {
-        console.error('Punjab Live TV player setup failed:', error);
+        session.errors += 1;
+        record('player_setup_error');
         setPlayError(`Player setup failed: ${error?.message || 'unknown error'}`);
       }
     };
     start();
     return () => {
       cancelled = true;
+      if (session.bufferStartedAt) session.bufferingMs += Date.now() - session.bufferStartedAt;
+      record('channel_close');
+      video.removeEventListener('playing', onPlaying);
+      video.removeEventListener('waiting', onWaiting);
+      video.removeEventListener('stalled', onWaiting);
+      video.removeEventListener('pause', onPause);
+      video.removeEventListener('error', onError);
       if (hls) hls.destroy();
       video.pause();
       video.removeAttribute('src');
       video.load();
     };
-  }, [channel?.url]);
+  }, [channel?.id, channel?.url]);
   return (
     <div className="flex h-full w-full flex-col items-center justify-center">
       <video ref={videoRef} controls playsInline className="h-full max-h-full w-full bg-black object-contain" />
