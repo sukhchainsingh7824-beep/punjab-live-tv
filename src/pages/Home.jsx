@@ -177,8 +177,7 @@ function ChannelPlayer({ channel }) {
     };
   }, [channel?.id, channel?.url]);
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center">
-      <video ref={videoRef} controls playsInline className="h-full max-h-full w-full bg-black object-contain" />
+    <div className="flex h-full w-full flex-col items-center justify-center">      <video ref={videoRef} controls playsInline className="h-full max-h-full w-full bg-black object-contain" />
       {playError && <p className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">{playError}</p>}
       {playNotice && <p className="mt-2 text-xs text-amber-200">{playNotice}</p>}
     </div>
@@ -357,8 +356,7 @@ export default function Home() {
         } catch { return []; }
       }));
       let firebaseChannels = [];
-      if (firebaseReady && database) {
-        try {
+      if (firebaseReady && database) {        try {
           const snapshot = await get(ref(database, 'channels'));
           const value = snapshot.val() || {};
           firebaseChannels = Object.values(value)
@@ -412,7 +410,7 @@ export default function Home() {
   const languages = ['All', 'Punjabi', 'Hindi', 'English'];
   const categories = ['All', 'Hindi Serials', 'Hindi Movies HD', 'Hindi Movies', 'Hindi Entertainment', 'Punjabi', 'News', 'Sports', 'Music', 'Kids', 'Religious', 'Documentary', 'English', 'Entertainment', 'Movies', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
   const visible = useMemo(() => channels.filter((channel) => {
-    const matchesQuality = showAll || channel.is4k;
+    const matchesQuality = showAll || channel.isHd;
     const searchText = `${channel.channelNumber || ''} ${channel.name} ${channel.language} ${channel.country} ${channel.category} ${getDisplayCategory(channel)}`.toLowerCase();
     const matchesSearch = searchText.includes(query.trim().toLowerCase());
     const matchesLanguage = language === 'All' || channel.language.split(', ').includes(language);
@@ -537,8 +535,7 @@ export default function Home() {
             </div>
             <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
               {categories.map((item) => <button key={item} onClick={() => setCategory(item)} className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold ${category === item ? 'bg-red-600 text-white' : 'border border-white/10 bg-white/5 text-slate-300'}`}>{item}</button>)}
-            </div>
-            {loading && <p className="py-10 text-center text-sm text-slate-400">Loading channels…</p>}
+            </div>            {loading && <p className="py-10 text-center text-sm text-slate-400">Loading channels…</p>}
             {error && <p className="rounded-xl bg-red-500/10 p-4 text-sm text-red-200">{error} <button onClick={syncChannels} className="underline">Try again</button></p>}
             {!loading && !error && liveChannels.length === 0 && <p className="py-10 text-sm text-slate-400">No channels match this filter. Try another category or language.</p>}
             <div className="flex snap-x gap-4 overflow-x-auto pb-4">
