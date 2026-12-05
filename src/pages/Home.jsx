@@ -38,7 +38,10 @@ function getDisplayCategory(channel) {
   const text = `${channel.name} ${channel.category}`.toLowerCase();
   const isHindi = channel.language.split(', ').includes('Hindi');
   if (isHindi && /movie|cinema|film/.test(text)) return channel.isHd ? 'Hindi Movies HD' : 'Hindi Movies';
-  if (isHindi && /serial|drama|series|entertainment|general/.test(text)) return 'Hindi Serials';
+  if (isHindi && /business|business news|market|finance|stock|economy|money/.test(text)) return 'Hindi Business News';
+  if (isHindi && /documentary|discovery|science|nature|wildlife|history/.test(text)) return 'Hindi Discovery / Documentary';
+  if (isHindi && /news|समाचार|खबर/.test(text)) return 'Hindi News';
+  if (isHindi && /serial|drama|series|entertainment|general|fiction/.test(text)) return 'Hindi Serials';
   if (isHindi) return 'Hindi Entertainment';
   if (/news/.test(text)) return 'News';
   if (/sport/.test(text)) return 'Sports';
@@ -227,6 +230,8 @@ export default function Home() {
   const [recentIds, setRecentIds] = useState(() => { try { return JSON.parse(localStorage.getItem('punjab-live-tv-recent') || '[]'); } catch { return []; } });
   const [showAll, setShowAll] = useState(true);
   const [channelNumberInput, setChannelNumberInput] = useState('');
+  const [remoteFocusIndex, setRemoteFocusIndex] = useState(0);
+  const [remoteListActive, setRemoteListActive] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -410,7 +415,7 @@ export default function Home() {
   }, []);
 
   const languages = ['All', 'Punjabi', 'Hindi', 'English'];
-  const categories = ['All', 'Hindi Serials', 'Hindi Movies HD', 'Hindi Movies', 'Hindi Entertainment', 'Punjabi', 'News', 'Sports', 'Music', 'Kids', 'Religious', 'Documentary', 'English', 'Entertainment', 'Movies', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
+  const categories = ['All', 'Hindi Serials', 'Hindi Movies HD', 'Hindi Movies', 'Hindi Entertainment', 'Hindi News', 'Hindi Business News', 'Hindi Discovery / Documentary', 'Punjabi', 'News', 'Sports', 'Music', 'Kids', 'Religious', 'Documentary', 'English', 'Entertainment', 'Movies', 'Education', 'Business', 'Lifestyle', 'Weather', 'General'];
   const visible = useMemo(() => channels.filter((channel) => {
     const matchesQuality = showAll || channel.isHd;
     const searchText = `${channel.channelNumber || ''} ${channel.name} ${channel.language} ${channel.country} ${channel.category} ${getDisplayCategory(channel)}`.toLowerCase();
@@ -431,23 +436,41 @@ export default function Home() {
   useEffect(() => {
     if (!selected) return undefined;
     const handleRemoteKeys = (event) => {
+      const list = visible.filter((item) => item.url);
+      if (!list.length) return;
       if (event.key === 'Escape' || event.key === 'Backspace' || event.key === 'BrowserBack') {
         event.preventDefault();
         setSelected(null);
+        setRemoteListActive(false);
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        setRemoteListActive(true);
+        setRemoteFocusIndex((index) => event.key === 'ArrowDown'
+          ? (index + 1) % list.length
+          : (index - 1 + list.length) % list.length);
+        return;
+      }
+      if ((event.key === 'Enter' || event.key === ' ' || event.key === 'OK' || event.key === 'Select') && remoteListActive) {
+        event.preventDefault();
+        const item = list[remoteFocusIndex] || selected;
+        if (item) openChannel(item);
+        setRemoteListActive(false);
         return;
       }
       if (event.key === 'ArrowRight' || event.key === 'ChannelUp' || event.key === 'PageUp') {
         event.preventDefault();
+        setRemoteListActive(false);
         setSelected((current) => {
-          const list = visible.filter((item) => item.url);
           const index = list.findIndex((item) => item.id === current?.id);
           return list[(index + 1 + list.length) % list.length] || current;
         });
       }
       if (event.key === 'ArrowLeft' || event.key === 'ChannelDown' || event.key === 'PageDown') {
         event.preventDefault();
+        setRemoteListActive(false);
         setSelected((current) => {
-          const list = visible.filter((item) => item.url);
           const index = list.findIndex((item) => item.id === current?.id);
           return list[(index - 1 + list.length) % list.length] || current;
         });
@@ -455,9 +478,9 @@ export default function Home() {
     };
     window.addEventListener('keydown', handleRemoteKeys);
     return () => window.removeEventListener('keydown', handleRemoteKeys);
-  }, [selected, visible]);
+  }, [selected, visible, remoteListActive, remoteFocusIndex]);
 
-  const liveChannels = visible.slice(0, 16);
+  const liveChannels = visible;
   function tuneChannelNumber(value = channelNumberInput) {
     const digits = String(value).replace(/\\D/g, '').slice(0, 3);
     if (!digits) return;
@@ -611,8 +634,9 @@ export default function Home() {
               <button onClick={startVoiceControl} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
             </div>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {visible.filter((item) => item.url).map((item) => <button key={item.id} onClick={() => openChannel(item)} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'}`}>
+          <p className="mb-2 text-[10px] text-slate-400">TV Remote: UP/DOWN to move through channels · OK to play · CH+/CH− to change channel</p>
+          <div className="flex gap-2 overflow-x-auto pb-2" id="player-channel-list">
+            {visible.filter((item) => item.url).map((item, index) => <button key={item.id} onFocus={() => { setRemoteFocusIndex(index); setRemoteListActive(true); }} onClick={() => { openChannel(item); setRemoteListActive(false); }} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 outline-none transition ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'} ${remoteListActive && index === remoteFocusIndex ? 'ring-2 ring-amber-300 bg-amber-300/15' : 'focus:ring-2 focus:ring-amber-300'}`}>
               <div className="flex h-10 w-full items-center justify-center">{item.logo ? <img src={item.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Tv" size={20}/>}</div>
               <span className="text-[9px] font-black text-amber-200">{item.channelNumber}</span><span className="w-full truncate text-center text-[10px]">{item.name}</span>
             </button>)}
