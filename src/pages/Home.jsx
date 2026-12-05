@@ -226,6 +226,8 @@ export default function Home() {
   const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem('punjab-live-tv-favorites') || '[]'); } catch { return []; } });
   const [recentIds, setRecentIds] = useState(() => { try { return JSON.parse(localStorage.getItem('punjab-live-tv-recent') || '[]'); } catch { return []; } });
   const [showAll, setShowAll] = useState(true);
+  const [channelNumberInput, setChannelNumberInput] = useState('');
+  const [guideOpen, setGuideOpen] = useState(false);
   const [lastSync, setLastSync] = useState(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
@@ -378,7 +380,7 @@ export default function Home() {
         logo: channel.logo || logoByName.get(normalizeLogoName(channel.name)) || ''
       })).filter((channel) => {
         const text = `${channel.name} ${channel.category} ${channel.url}`.toLowerCase();
-        const nonLiveTerms = /movie|movies|trailer|video on demand|\bvod\b|web series|short film|film promo/;
+        const nonLiveTerms = /trailer|video on demand|\bvod\b|web series|short film|film promo/;
         return !nonLiveTerms.test(text);
       });
       if (!parsed.length) throw new Error('No live TV channels are available in the directory right now.');
@@ -414,7 +416,7 @@ export default function Home() {
     const searchText = `${channel.channelNumber || ''} ${channel.name} ${channel.language} ${channel.country} ${channel.category} ${getDisplayCategory(channel)}`.toLowerCase();
     const matchesSearch = searchText.includes(query.trim().toLowerCase());
     const matchesLanguage = language === 'All' || channel.language.split(', ').includes(language);
-    const matchesCategory = category === 'All' || getDisplayCategory(channel) === category || channel.category.toLowerCase().includes(category.toLowerCase());
+    const matchesCategory = category === 'All' || getDisplayCategory(channel) === category || (language === 'All' && channel.category.toLowerCase().includes(category.toLowerCase()));
     return matchesQuality && matchesSearch && matchesLanguage && matchesCategory;
   }), [channels, showAll, query, language, category]);
 
@@ -456,6 +458,13 @@ export default function Home() {
   }, [selected, visible]);
 
   const liveChannels = visible.slice(0, 16);
+  function tuneChannelNumber(value = channelNumberInput) {
+    const digits = String(value).replace(/\\D/g, '').slice(0, 3);
+    if (!digits) return;
+    const match = channels.find((item) => Number(item.channelNumber) === Number(digits));
+    if (match && (language === 'All' || match.language.split(', ').includes(language))) { openChannel(match); setChannelNumberInput(''); setVoiceStatus(''); }
+    else setVoiceStatus(`Channel number ${digits} is not available in the selected language.`);
+  }
   const featuredMovies = [
     { title: 'Punjabi Cinema', subtitle: 'Explore official Punjabi films', query: 'Punjabi movies' },
     { title: 'Hindi Cinema', subtitle: 'Explore official Hindi films', query: 'Hindi movies' },
@@ -530,7 +539,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-2">
                 <select value={language} onChange={(e) => setLanguage(e.target.value)} className="rounded-lg border border-white/15 bg-[#111827] px-3 py-2 text-xs text-white">{languages.map((x) => <option key={x}>{x}</option>)}</select>
                 <button onClick={() => setShowAll((value) => !value)} aria-pressed={!showAll} className={`rounded-lg border px-3 py-2 text-xs font-bold transition ${!showAll ? 'border-amber-400 bg-amber-400/15 text-amber-200' : 'border-white/15 hover:bg-white/10'}`}>HD Only</button>
-                <button onClick={syncChannels} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="RefreshCw" size={14} className="mr-1 inline"/> Refresh</button>
+                <input inputMode="numeric" maxLength={3} value={channelNumberInput} onChange={(e) => setChannelNumberInput(e.target.value.replace(/\\D/g, '').slice(0,3))} onKeyDown={(e) => e.key === 'Enter' && tuneChannelNumber()} placeholder="No. 001" aria-label="Enter channel number" className="w-20 rounded-lg border border-white/15 bg-[#111827] px-2 py-2 text-xs text-white"/><button onClick={() => tuneChannelNumber()} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold">GO</button><button onClick={() => setGuideOpen(true)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">All Channels / EPG</button><button onClick={syncChannels} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold hover:bg-white/10"><ApperIcon name="RefreshCw" size={14} className="mr-1 inline"/> Refresh</button>
               </div>
             </div>
             <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
@@ -603,14 +612,17 @@ export default function Home() {
             </div>
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {visible.filter((item) => item.url).slice(0, 30).map((item) => <button key={item.id} onClick={() => openChannel(item)} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'}`}>
+            {visible.filter((item) => item.url).map((item) => <button key={item.id} onClick={() => openChannel(item)} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'}`}>
               <div className="flex h-10 w-full items-center justify-center">{item.logo ? <img src={item.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Tv" size={20}/>}</div>
-              <span className="w-full truncate text-center text-[10px]">{item.name}</span>
+              <span className="text-[9px] font-black text-amber-200">{item.channelNumber}</span><span className="w-full truncate text-center text-[10px]">{item.name}</span>
             </button>)}
           </div>
+          <div className="mt-2 flex items-center gap-2"><input inputMode="numeric" maxLength={3} value={channelNumberInput} onChange={(e) => setChannelNumberInput(e.target.value.replace(/\\D/g, '').slice(0,3))} onKeyDown={(e) => e.key === 'Enter' && tuneChannelNumber()} placeholder="Channel number" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-white"/><button onClick={() => tuneChannelNumber()} className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold">GO</button><button onClick={() => setGuideOpen(true)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">Guide</button></div>
           {voiceStatus && <p className="mt-2 text-center text-[11px] text-amber-200">{voiceStatus}</p>}
         </div>
       </div>}
+
+      {guideOpen && <div className="fixed inset-0 z-[60] flex flex-col bg-[#050914] p-3 sm:p-6"><header className="mb-3 flex items-center justify-between"><div><h2 className="text-xl font-black">Channel Guide</h2><p className="text-xs text-slate-400">{visible.length} channels · {language} · Official programme schedule appears when supplied</p></div><button onClick={() => setGuideOpen(false)} className="rounded-lg bg-white/10 px-4 py-2 text-sm">Close</button></header><div className="mb-3 flex gap-2 overflow-x-auto">{languages.map((item) => <button key={item} onClick={() => setLanguage(item)} className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold ${language === item ? 'bg-red-600' : 'bg-white/10'}`}>{item}</button>)}</div><div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-white/10"><div className="grid grid-cols-[52px_1fr_100px] gap-2 bg-white/5 px-3 py-3 text-[10px] font-bold uppercase text-slate-400"><span>No.</span><span>Channel</span><span>EPG / Schedule</span></div>{visible.filter((item) => item.url).map((item) => <button key={item.id} onClick={() => { setGuideOpen(false); openChannel(item); }} className="grid w-full grid-cols-[52px_1fr_100px] items-center gap-2 border-t border-white/5 px-3 py-3 text-left hover:bg-white/5"><span className="text-xs font-black text-amber-200">{item.channelNumber}</span><span className="flex min-w-0 items-center gap-2">{item.logo ? <img src={item.logo} alt="" className="h-8 w-10 object-contain"/> : <ApperIcon name="Tv" size={20}/>}<span className="min-w-0"><span className="block truncate text-xs font-bold">{item.name}</span><span className="block truncate text-[10px] text-slate-400">{item.language} · {getDisplayCategory(item)}</span></span></span><span className="text-[10px] text-slate-400">{item.nowPlaying || item.epg?.now?.title || 'Schedule unavailable'}</span></button>)}</div></div>}
 
       {adminOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={() => setAdminOpen(false)}>
         <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-[#111722] p-6" onClick={(e) => e.stopPropagation()}>
