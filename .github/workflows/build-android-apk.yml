@@ -38,6 +38,9 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Configure Android TV launcher
+        run: node scripts/configure-android-tv.mjs
+
       - name: Sync Capacitor
         run: npx cap sync android
 
