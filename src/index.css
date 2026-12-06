@@ -139,3 +139,27 @@ button { cursor: pointer; }
   #home .relative.z-10 > p:nth-of-type(2) { font-size: 12px !important; line-height: 1.4 !important; }
   #channels { padding: 22px 14px !important; }
 }
+
+
+/* Compact full-screen player layout for mobile */
+@media (max-width: 640px) {
+  .player-header { min-height: 0 !important; padding: 7px 10px !important; gap: 6px !important; }
+  .player-header p.text-sm { font-size: 12px !important; line-height: 1.2 !important; }
+  .player-header p.text-\[10px\] { font-size: 9px !important; }
+  .player-header-actions button { padding: 6px 9px !important; font-size: 10px !important; }
+  .player-header-actions button[aria-label="Close player"] { padding: 6px !important; }
+  .player-video-area { min-height: 0 !important; flex: 1 1 auto !important; }
+  .player-video-area video { max-height: 100% !important; width: 100% !important; object-fit: contain !important; }
+  .player-controls { flex: 0 0 auto !important; padding: 7px 9px max(7px, env(safe-area-inset-bottom)) !important; }
+  .player-controls-top { margin-bottom: 4px !important; }
+  .player-controls-top p { font-size: 10px !important; }
+  .player-controls-top button { min-height: 30px !important; padding: 5px 9px !important; font-size: 10px !important; }
+  .player-remote-hint { margin-bottom: 4px !important; font-size: 8px !important; line-height: 1.25 !important; }
+  .player-channel-list { gap: 6px !important; padding-bottom: 3px !important; }
+  .player-channel-list > button { width: 68px !important; padding: 4px !important; gap: 2px !important; }
+  .player-channel-list > button > div { height: 23px !important; }
+  .player-channel-list > button span { font-size: 8px !important; line-height: 1.1 !important; }
+  .player-number-entry { margin-top: 5px !important; gap: 6px !important; }
+  .player-number-entry input { height: 34px !important; padding: 6px 10px !important; font-size: 11px !important; }
+  .player-number-entry button { min-height: 34px !important; padding: 6px 11px !important; font-size: 10px !important; }
+}
