@@ -163,3 +163,19 @@ button { cursor: pointer; }
   .player-number-entry input { height: 34px !important; padding: 6px 10px !important; font-size: 11px !important; }
   .player-number-entry button { min-height: 34px !important; padding: 6px 11px !important; font-size: 10px !important; }
 }
+
+/* Android TV / keyboard remote focus visibility */
+:focus-visible {
+  outline: 3px solid #fbbf24 !important;
+  outline-offset: 3px !important;
+}
+@media (min-width: 900px) and (hover: none) {
+  button, a, input, select {
+    scroll-margin: 18px;
+  }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    background-color: rgba(220, 38, 38, .18);
+    border-color: #fbbf24 !important;
+    transform: scale(1.025);
+  }
+}
