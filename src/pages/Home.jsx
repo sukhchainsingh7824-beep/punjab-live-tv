@@ -430,9 +430,12 @@ export default function Home() {
         } catch { return []; }
       }));
       let firebaseChannels = [];
-      if (firebaseReady && database) {        try {
+      let hasAdminCatalog = false;
+      if (firebaseReady && database) {
+        try {
           const snapshot = await get(ref(database, 'channels'));
           const value = snapshot.val() || {};
+          hasAdminCatalog = Object.keys(value).length > 0;
           firebaseChannels = Object.values(value)
             .filter((item) => item.enabled !== false && pick(item, ['name']) && pick(item, ['url']))
             .map((item, index) => normalizeChannel(item, index));
@@ -440,7 +443,11 @@ export default function Home() {
           console.warn('Firebase channel list unavailable:', firebaseError);
         }
       }
-      const categorized = [...allChannels, ...categoryResults.flat(), ...customChannels, ...firebaseChannels];
+      // Once an admin channel catalog exists, it is the source of truth.
+      // Disabled channels stay hidden; an intentionally empty enabled list stays empty.
+      const categorized = hasAdminCatalog
+        ? firebaseChannels
+        : [...allChannels, ...categoryResults.flat(), ...customChannels];
       const byId = new Map();
       categorized.forEach((channel) => {
         const key = channel.url || `${channel.name.toLowerCase()}-${channel.country}`;
