@@ -691,19 +691,19 @@ export default function Home() {
         </div>
       </div>
 
-      {selected && <div className="fixed inset-0 z-50 flex flex-col bg-black" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between bg-[#080d18] px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {selected.logo && <img src={selected.logo} alt="" className="h-9 w-12 rounded bg-white object-contain p-1"/>}
+      {selected && <div className="player-overlay fixed inset-0 z-50 flex flex-col bg-black" onClick={(e) => e.stopPropagation()}>
+        <div className="player-header flex items-center justify-between bg-[#080d18] px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
+            {selected.logo && <img src={selected.logo} alt="" className="h-7 w-10 rounded bg-white object-contain p-1"/>}
             <div className="min-w-0"><p className="truncate text-sm font-bold">{selected.name}</p><p className="text-[10px] text-slate-400">LIVE · {selected.language}</p></div>
           </div>
-          <div className="flex items-center gap-2"><button onClick={() => toggleFavorite(selected)} aria-label={favorites.includes(selected.id) ? 'Remove from My List' : 'Save to My List'} className={`rounded-full px-3 py-2 text-xs font-bold ${favorites.includes(selected.id) ? 'bg-amber-400 text-black' : 'bg-white/10 text-white'}`}>{favorites.includes(selected.id) ? '★ Saved' : '☆ My List'}</button><button onClick={async () => { const shareData = { title: selected.name + ' · Punjab Live TV', text: 'Watch ' + selected.name + ' on Punjab Live TV', url: window.location.href.split('#')[0] }; try { if (navigator.share) await navigator.share(shareData); else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareData.text + ' — ' + shareData.url); setVoiceStatus('Channel link copied.'); } else setVoiceStatus('Sharing is not supported in this browser.'); } catch (error) { if (error?.name !== 'AbortError') setVoiceStatus('Could not share this channel.'); } }} aria-label="Share channel" className="rounded-full bg-white/10 px-3 py-2 text-xs font-bold">Share</button><button onClick={() => { if (window.history.state?.playerOpen) window.history.back(); else setSelected(null); }} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button></div>
+          <div className="player-header-actions flex items-center gap-1.5"><button onClick={() => toggleFavorite(selected)} aria-label={favorites.includes(selected.id) ? 'Remove from My List' : 'Save to My List'} className={`rounded-full px-3 py-2 text-xs font-bold ${favorites.includes(selected.id) ? 'bg-amber-400 text-black' : 'bg-white/10 text-white'}`}>{favorites.includes(selected.id) ? '★ Saved' : '☆ My List'}</button><button onClick={async () => { const shareData = { title: selected.name + ' · Punjab Live TV', text: 'Watch ' + selected.name + ' on Punjab Live TV', url: window.location.href.split('#')[0] }; try { if (navigator.share) await navigator.share(shareData); else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(shareData.text + ' — ' + shareData.url); setVoiceStatus('Channel link copied.'); } else setVoiceStatus('Sharing is not supported in this browser.'); } catch (error) { if (error?.name !== 'AbortError') setVoiceStatus('Could not share this channel.'); } }} aria-label="Share channel" className="rounded-full bg-white/10 px-3 py-2 text-xs font-bold">Share</button><button onClick={() => { if (window.history.state?.playerOpen) window.history.back(); else setSelected(null); }} aria-label="Close player" className="rounded-full bg-white/10 p-2"><ApperIcon name="X" size={20}/></button></div>
         </div>
-        <div className="flex min-h-0 flex-1 items-center justify-center bg-black">
+        <div className="player-video-area flex min-h-0 flex-1 items-center justify-center bg-black">
           {selected.url ? <ChannelPlayer channel={selected} analyticsConsent={analyticsConsent}/> : <p className="p-6 text-center text-sm text-amber-200">This channel has no stream link.</p>}
         </div>
-        <div className="border-t border-white/10 bg-[#080d18] px-3 py-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
+        <div className="player-controls border-t border-white/10 bg-[#080d18] px-3 py-2">
+          <div className="player-controls-top mb-1 flex items-center justify-between gap-2">
             <p className="text-xs font-bold uppercase tracking-widest text-slate-300">Live channels</p>
             <div className="flex gap-2">
               <button onClick={() => setSelected((current) => { const list = visible.filter((item) => item.url); const i = list.findIndex((item) => item.id === current?.id); return list[(i - 1 + list.length) % list.length] || current; })} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">CH −</button>
@@ -711,14 +711,14 @@ export default function Home() {
               <button onClick={startVoiceControl} className="rounded-lg bg-red-600 px-3 py-2 text-xs font-bold"><ApperIcon name="Mic" size={14} className="mr-1 inline"/> Voice</button>
             </div>
           </div>
-          <p className="mb-2 text-[10px] text-slate-400">TV Remote: UP/DOWN to move through channels · OK to play · CH+/CH− to change channel</p>
-          <div className="flex gap-2 overflow-x-auto pb-2" id="player-channel-list">
-            {visible.filter((item) => item.url).map((item, index) => <button key={item.id} onFocus={() => { setRemoteFocusIndex(index); setRemoteListActive(true); }} onClick={() => { openChannel(item); setRemoteListActive(false); }} className={`flex w-24 shrink-0 flex-col items-center gap-1 rounded-lg border p-2 outline-none transition ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'} ${remoteListActive && index === remoteFocusIndex ? 'ring-2 ring-amber-300 bg-amber-300/15' : 'focus:ring-2 focus:ring-amber-300'}`}>
-              <div className="flex h-10 w-full items-center justify-center">{item.logo ? <img src={item.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Tv" size={20}/>}</div>
+          <p className="player-remote-hint mb-1 text-[9px] text-slate-400">TV Remote: UP/DOWN to move through channels · OK to play · CH+/CH− to change channel</p>
+          <div className="player-channel-list flex gap-2 overflow-x-auto pb-1" id="player-channel-list">
+            {visible.filter((item) => item.url).map((item, index) => <button key={item.id} onFocus={() => { setRemoteFocusIndex(index); setRemoteListActive(true); }} onClick={() => { openChannel(item); setRemoteListActive(false); }} className={`flex w-20 shrink-0 flex-col items-center gap-0.5 rounded-lg border p-1.5 outline-none transition ${item.id === selected.id ? 'border-red-500 bg-red-500/15' : 'border-white/10 bg-white/5'} ${remoteListActive && index === remoteFocusIndex ? 'ring-2 ring-amber-300 bg-amber-300/15' : 'focus:ring-2 focus:ring-amber-300'}`}>
+              <div className="flex h-7 w-full items-center justify-center">{item.logo ? <img src={item.logo} alt="" className="max-h-full max-w-full object-contain"/> : <ApperIcon name="Tv" size={20}/>}</div>
               <span className="text-[9px] font-black text-amber-200">{item.channelNumber}</span><span className="w-full truncate text-center text-[10px]">{item.name}</span>
             </button>)}
           </div>
-          <div className="mt-2 flex items-center gap-2"><input inputMode="numeric" maxLength={3} value={channelNumberInput} onChange={(e) => setChannelNumberInput(e.target.value.replace(/\\D/g, '').slice(0,3))} onKeyDown={(e) => e.key === 'Enter' && tuneChannelNumber()} placeholder="Channel number" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-white"/><button onClick={() => tuneChannelNumber()} className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold">GO</button><button onClick={() => setGuideOpen(true)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">Guide</button></div>
+          <div className="player-number-entry mt-1.5 flex items-center gap-2"><input inputMode="numeric" maxLength={3} value={channelNumberInput} onChange={(e) => setChannelNumberInput(e.target.value.replace(/\\D/g, '').slice(0,3))} onKeyDown={(e) => e.key === 'Enter' && tuneChannelNumber()} placeholder="Channel number" className="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-xs text-white"/><button onClick={() => tuneChannelNumber()} className="rounded-lg bg-red-600 px-4 py-2 text-xs font-bold">GO</button><button onClick={() => setGuideOpen(true)} className="rounded-lg border border-white/15 px-3 py-2 text-xs font-bold">Guide</button></div>
           {voiceStatus && <p className="mt-2 text-center text-[11px] text-amber-200">{voiceStatus}</p>}
         </div>
       </div>}
